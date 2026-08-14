@@ -28,7 +28,12 @@ Repository setup and extraction planning are in progress. Application source
 will be added after the public-boundary, asset, and dependency audits are
 complete.
 
+Planning documents:
+
+- [Extraction plan](docs/EXTRACTION_PLAN.md)
+- [Source and dependency audit](docs/AUDIT_MANIFEST.md)
+- [Local edition boundary](docs/EDITION_BOUNDARY.md)
+
 ## License
 
 Licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE).
-
