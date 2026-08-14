@@ -36,6 +36,14 @@ Planning documents:
 - [History-free export specification](docs/EXPORT_SPEC.md)
 - [Public verification matrix](docs/PUBLIC_TEST_MATRIX.md)
 
+The repository runs an executable public-tree audit on every change. Until the
+application source arrives, run:
+
+```bash
+npm run test:audit
+npm run audit:public
+```
+
 ## License
 
 Licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE).

@@ -140,6 +140,11 @@ For a candidate output:
 Only after these checks does a human review the generated diff against the
 public repository.
 
+The first executable layer of this policy lives in
+`scripts/audit-public-tree.mjs`. It rejects forbidden paths and scans exported
+application code for private integrations. The private exporter will run the
+same tool against its candidate tree before producing a diff.
+
 ## Commit policy
 
 Generated application snapshots are committed in OpenMindestro with:
@@ -164,4 +169,3 @@ The exporter stops without modifying the public checkout when:
 - the output differs across identical runs.
 
 No best-effort or partial public snapshot is produced.
-

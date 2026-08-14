@@ -1,0 +1,23 @@
+name: Public safety
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test the audit tool
+        run: npm run test:audit
+      - name: Audit the public tree
+        run: npm run audit:public
+
