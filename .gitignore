@@ -1,0 +1,12 @@
+node_modules/
+.next/
+.next-*/
+.turbo/
+.env*
+!.env.example
+apps/web/public/sqlite3/
+*.tsbuildinfo
+.DS_Store
+.devlog/
+e2e/out/
+
