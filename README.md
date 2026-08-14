@@ -33,6 +33,8 @@ Planning documents:
 - [Extraction plan](docs/EXTRACTION_PLAN.md)
 - [Source and dependency audit](docs/AUDIT_MANIFEST.md)
 - [Local edition boundary](docs/EDITION_BOUNDARY.md)
+- [History-free export specification](docs/EXPORT_SPEC.md)
+- [Public verification matrix](docs/PUBLIC_TEST_MATRIX.md)
 
 ## License
 
