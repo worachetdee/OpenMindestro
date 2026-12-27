@@ -1,80 +1,23 @@
-# Public verification matrix
+# Local web verification
 
-This is the minimum acceptance matrix for the first runnable OpenMindestro
-snapshot. Existing private tests should be selected and adapted rather than
-copied wholesale.
+Run the [contributor checks](../CONTRIBUTING.md) from a fresh checkout.
 
-## Build gates
+| Area | Automated coverage |
+| --- | --- |
+| Local server | Static client, content security policy, host checks, rejected requests for private paths and writes |
+| Text and links | Normalization, rename, code exclusion, escaping, checklists, project and tag search |
+| Portability | Duplicate review, heading removal, Unicode ZIP entries, invalid JSON rejection and backup round trip |
+| Mind | Repeatable layout, isolated nodes, zoom and navigation |
+| Editing | Wiki completion, new link targets, rename, history, trash, restore and reload |
+| Planning | Task completion, date persistence, local day boundaries and Sparks source links |
+| Browser isolation | Chromium and WebKit, narrow viewport, dark mode, recovery from a stale editing tab, no non-local requests during tested flows |
+| Public checkout | Audit self-test, excluded paths, module checks and forbidden strings |
 
-- Clean pnpm install from the public lockfile
-- TypeScript typecheck
-- Next.js production build
-- Generated prompts, icons, SQLite assets, and MCP artifact are current
-- Built chunks contain no excluded account, cloud, hosted-provider, or Electron
-  references
+For visual review, open the sample workspace at desktop and phone widths.
+Check the graph labels, title, editor toolbar and links. Switch themes and
+navigate with a keyboard. For file interoperability, extract a Markdown ZIP
+with an independent archive reader and open a note in a text editor.
 
-## Storage
-
-- Fresh OPFS database boot
-- IndexedDB snapshot fallback on an unsupported/insecure origin
-- Visible memory failure mode; no silent fallback
-- Multi-tab writer/reader coordination
-- Hung-worker recovery
-- Existing internal `mindnote` namespace profile opens without migration loss
-- Vault export and re-import round trip
-- Device-only purge leaves a clean local corpus
-
-## Notes and editor
-
-- Draft-first note birth
-- Autosave and flush before note switch
-- Markdown and TipTap round trip
-- Wiki-link creation, phantom target, backlinks, and rename behavior
-- Tags, folders, pins, revisions, trash, restore, and permanent deletion
-- Images and attachments remain local and export correctly
-- Recents reorder after an edit
-
-## Mind and planning
-
-- Deterministic graph and arrangement output
-- Agent seat band and goal orbit geometry
-- Drag pin persistence
-- Notes, stitches, calendar, and kanban local workflows
-- Travel is absent from `0.1.0`
-
-## Local AI
-
-- No model download before explicit consent
-- Model cache restore
-- Embeddings and semantic search
-- Chat over corpus with citations
-- Ghost text, summaries, rewrite proposals, and conduct
-- Apply/dismiss discipline: no proposal writes without the user's action
-- Missing/disabled model is a visible named state
-- No hosted endpoint request
-
-## Local agents
-
-- Agent birth and role note
-- Local engine only
-- Explicit read, draft, propose, and own-note permissions
-- No internet permission or provider pin in UI/runtime
-- Retiring a seat preserves its note; deleting its note retires the agent
-
-## Import, export, and MCP
-
-- Markdown, text, and HTML import
-- Date and folder preservation
-- Portable Markdown vault export
-- Snapshot MCP protocol negotiation and every public tool
-- MCP write containment and additive-only capture behavior
-
-## User-facing audit
-
-- Visible name is OpenMindestro
-- No account, cloud, paid tier, API-key, Supabase, Electron, or private-roadmap
-  copy
-- Local storage and model-network behavior are described accurately
-- Credits and third-party notices are present
-- Keyboard, touch, reduced-motion, and supported-language smoke checks
-
+Run storage failure experiments only in a disposable profile. Check that
+unavailable storage stops startup visibly and a failed save offers a
+download without claiming that the changes are on disk.

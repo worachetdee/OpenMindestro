@@ -1,5 +1,7 @@
 # History-free export specification
 
+> Historical proposal. The standalone web app follows the [current local edition design](EDITION_BOUNDARY.md).
+
 ## Purpose
 
 Generate the OpenMindestro application tree from a reviewed private `staging`

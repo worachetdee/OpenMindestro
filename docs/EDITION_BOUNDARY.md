@@ -1,92 +1,43 @@
-# Local edition boundary
+# How the local edition works
 
-## Goal
+OpenMindestro is an independent implementation of a small set of Mindestro
+1.1 workflows. The earlier extraction proposals are historical. This app
+does not load the original product, use its storage identifiers or require
+access to any other repository.
 
-The public build must exclude cloud and hosted-provider code from its module
-graph, not merely hide those features at runtime.
+## Request and data flow
 
-## Recommended private-source seam
+1. [server.js](../server.js) binds to IPv4 loopback. It accepts GET and HEAD
+   for the static client only, checks the host and sends a content security
+   policy that blocks connections and third-party resources.
+2. [app.js](../apps/web/app.js) opens the browser database. On first use it
+   inserts seven fictional examples. An empty saved workspace remains empty.
+   Local storage holds the theme, panel preference and last note ID.
+3. [model.js](../apps/web/model.js) derives search results and relationships
+   from the current notes. Titles are unique even in Trash. Links compare
+   trimmed, case-insensitive NFC text. The map displays explicit wiki-links.
+   Historical text is kept as written when a target changes name.
+4. [views.js](../apps/web/views.js) builds the interface.
+   [markdown.js](../apps/web/markdown.js) escapes user input and renders a
+   Markdown subset. The icons and pixel landscapes are drawn locally.
+5. [store.js](../apps/web/store.js) keeps a versioned snapshot in the
+   `openmindestro-web` IndexedDB database. Writes check the last known revision
+   and save the entire snapshot in one read/write transaction. A stale tab
+   reports a conflict. There is no automatic merging. App storage is shared
+   by all software served at the same origin, so reserve that port for this app.
+6. [files.js](../apps/web/files.js) reads only files selected in the browser.
+   JSON restore validates records and waits for confirmation. Markdown ZIPs
+   contain stored UTF-8 entries with safe filenames. Filenames can change
+   for long titles, collisions and filesystem punctuation.
 
-Introduce a small compile-time edition module in the private source:
+## Scope
 
-```ts
-export const EDITION = "full" as "full" | "local";
+The server has no data API. The app includes no authentication, sync,
+billing, network collaboration, agents, providers, telemetry, installers or
+background services. The app and its sample data are self-contained. The
+only development package is Playwright, used by the browser checks.
 
-export const CAPABILITIES = {
-  account: EDITION === "full",
-  cloudSync: EDITION === "full",
-  hostedAi: EDITION === "full",
-  desktopBridge: EDITION === "full",
-  externalMapTiles: EDITION === "full",
-} as const;
-```
-
-This registry controls presentation, but it is not enough to remove modules
-from a client bundle. Static imports are resolved before runtime conditions.
-
-For hard boundaries, use edition-specific implementations with stable APIs:
-
-```text
-lib/edition/account.full.ts      lib/edition/account.local.ts
-lib/edition/ai.full.ts           lib/edition/ai.local.ts
-lib/edition/purge.full.ts        lib/edition/purge.local.ts
-lib/edition/desktop.full.ts      lib/edition/desktop.local.ts
-```
-
-The private build selects implementations through generated aliases or through
-the history-free exporter. OpenMindestro receives only `.local` implementations
-renamed to their stable public paths.
-
-## Required seams
-
-### Account
-
-Local implementation exposes no hooks, modal, session, identity, or settings
-topic. Shared profile UI renders only local avatar and preferences.
-
-### Purge
-
-Both editions share a `purgeAllNotes()` contract:
-
-- full: delete remote vault first, abort on remote failure, then delete local;
-- local: delete local corpus and attachments only.
-
-This removes the current direct `StorageSettings -> cloudnotes` dependency.
-
-### AI
-
-The local engine exports the same call surface used by chat, rewrite, summaries,
-ghost writing, conduct, and agents, but supports only `builtin` and development
-`mock`. Provider keys, pins, endpoints, costs, and API gates do not compile.
-
-The `ask` pass changes its default from API to built-in. Engine choices return
-only `builtin` in the public edition.
-
-### Agents
-
-The public agent model may keep database columns for schema compatibility, but
-public UI and runtime ignore provider/model pins. Internet permission is absent,
-not merely disabled. Read-vault, draft, propose, and own-note capabilities remain
-subject to the existing explicit permission model.
-
-### Desktop
-
-The browser database client uses only the worker transport. Desktop-specific
-types, health route, Apple model probe, MCP installer, deep-link behavior, and
-packaging code are excluded. Responsive uses of the word “desktop” remain; they
-refer to viewport size, not Electron.
-
-## Build assertions
-
-The local gate must fail if its source or output contains:
-
-- `@supabase/supabase-js`
-- `NEXT_PUBLIC_SUPABASE_`
-- hosted AI endpoint hostnames
-- `mindestro://auth`
-- `window.mindnoteDesktop`
-- imports of excluded modules
-
-These assertions supplement functional tests. They prove that hidden network
-features did not remain in shipped chunks.
-
+This edition prioritizes portability for small text notebooks. Search and
+graph construction scan notes in memory. Browser storage quotas apply.
+Use JSON backups for recovery. Markdown is the exchange format for other
+editors. A full Mindestro database or backup cannot be opened directly.

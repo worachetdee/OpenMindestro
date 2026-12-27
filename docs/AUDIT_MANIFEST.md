@@ -1,5 +1,7 @@
 # Source and dependency audit
 
+> Historical proposal. The standalone web app follows the [current local edition design](EDITION_BOUNDARY.md).
+
 Status: first-pass audit of private `staging` at `8804a22`, with uncommitted
 private work intentionally excluded from the public repository.
 

@@ -1,5 +1,7 @@
 # OpenMindestro extraction plan
 
+> Historical proposal. The standalone web app follows the [current local edition design](EDITION_BOUNDARY.md).
+
 ## Objective
 
 Produce a public, web-only, local-only edition of mindestro without exposing
