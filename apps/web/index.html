@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpenMindestro</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <div id="loading">Opening your workspace…</div>
+  <div id="app" hidden>
+    <button id="scrim" data-do="menu" aria-label="Close sidebar"></button>
+    <aside id="sidebar"></aside>
+    <div id="workspace">
+      <header id="bar"></header>
+      <div id="warning" role="alert" hidden></div>
+      <div id="content"></div>
+    </div>
+    <dialog id="dialog" aria-labelledby="dialogTitle"></dialog>
+    <div id="toast" role="status" hidden></div>
+    <input id="files" type="file" accept=".md,.markdown,.txt,.json" multiple hidden>
+  </div>
+  <noscript>Enable JavaScript to use this local notebook.</noscript>
+</body>
+</html>

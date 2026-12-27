@@ -1,14 +1,21 @@
 {
   "name": "openmindestro",
   "private": true,
-  "version": "0.0.0",
+  "type": "module",
+  "version": "0.1.0",
   "license": "Apache-2.0",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "node --test tests/*.test.js && npm run test:audit && npm run audit:public",
     "audit:public": "node scripts/audit-public-tree.mjs .",
-    "test:audit": "node scripts/audit-public-tree.mjs --self-test"
+    "test:audit": "node scripts/audit-public-tree.mjs --self-test",
+    "test:browser": "node tests/browser.js"
+  },
+  "devDependencies": {
+    "playwright": "1.62.0"
   }
 }
-

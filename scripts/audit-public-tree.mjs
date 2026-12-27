@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 
 import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 import { basename, extname, join, relative, resolve, sep } from "node:path";
 
@@ -39,9 +41,11 @@ const BINARY_EXTENSIONS = new Set([
   ".sqlite", ".wasm", ".webp", ".woff", ".woff2", ".zip",
 ]);
 
-const CONTENT_ROOTS = ["apps", "mcp"];
+const CONTENT_ROOTS = ["apps", "mcp", "tests"];
 const ROOT_CONTENT_FILES = new Set([
   "package.json",
+  "package-lock.json",
+  "server.js",
   "pnpm-lock.yaml",
   "pnpm-workspace.yaml",
   "turbo.json",
@@ -79,6 +83,14 @@ async function walk(root, current = root, findings = []) {
     const absolute = join(current, entry.name);
     const rel = relative(root, absolute);
     if (rel === ".git" || rel.startsWith(`.git${sep}`)) continue;
+    // Ignore local test dependencies only in a checkout where Git confirms
+    // that none are tracked. The audit still rejects them in an export.
+    if (rel === "node_modules" && entry.isDirectory()) {
+      try {
+        const tracked = execFileSync("git", ["ls-files", "--", "node_modules"], { cwd: root, stdio: "pipe" });
+        if (!tracked.length) continue;
+      } catch { /* no Git metadata, apply the normal denylist */ }
+    }
     const denial = deniedPath(rel);
     if (denial) {
       findings.push(`${slash(rel)}: ${denial}`);
@@ -146,7 +158,7 @@ async function main() {
   console.log(`OpenMindestro public-tree audit passed: ${root}`);
 }
 
-if (resolve(process.argv[1]) === resolve(new URL(import.meta.url).pathname)) {
+if (resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   await main();
 }
 

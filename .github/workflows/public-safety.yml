@@ -11,13 +11,17 @@ permissions:
 jobs:
   audit:
     runs-on: ubuntu-latest
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Test the audit tool
-        run: npm run test:audit
-      - name: Audit the public tree
-        run: npm run audit:public
-
+      - name: Test the local app and audit the public tree
+        run: npm test
+      - name: Install test dependencies
+        run: |
+          npm ci --ignore-scripts
+          npx playwright install --with-deps chromium webkit
+      - name: Exercise both browsers with disposable workspaces
+        run: npm run test:browser
