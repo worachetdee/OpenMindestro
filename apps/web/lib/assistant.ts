@@ -3,6 +3,7 @@ import { agendaData, writingData } from "./agenda-data";
 import { renderAgenda } from "./agenda";
 import { readTimeFormat } from "./datetime";
 import { exec, execBatch, type BatchStatement } from "./db/client";
+import type { Provider } from "./providers";
 import { newId } from "./id";
 import { recordLabel } from "./record-label";
 import { type Lang, tr } from "./i18n";
@@ -207,9 +208,10 @@ export async function saveExchange(
   question: string,
   answer: Answer,
   model: boolean,
+  provider?: Provider,
 ) {
   const now = Date.now(),
-    reply = newId();
+    reply = model && provider ? `api-${provider}-${newId()}` : newId();
   const stmts: BatchStatement[] = [];
   if (first)
     stmts.push({

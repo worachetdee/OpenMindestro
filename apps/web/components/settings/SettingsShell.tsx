@@ -28,6 +28,7 @@ import {
 } from "./GeneralSettings";
 import { ThemeSection, BackgroundSection } from "./AppearanceSettings";
 import { TrashSection } from "./TrashSettings";
+import { ApiProviderSettings } from "./ApiProviderSettings";
 import { ModelSettings } from "./ModelSettings";
 import { DataSettings } from "./DataSettings";
 import { SettingsGroup as Group } from "./SettingsGroup";
@@ -254,7 +255,10 @@ export function SettingsModal({ initial, close }: { initial: string; close: () =
         aria-modal="true"
         aria-label={t("title")}
         className={`relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-surface outline-none transition duration-200 ease-out motion-reduce:transition-none md:h-[85dvh] md:max-h-[48rem] md:max-w-4xl md:rounded-corner md:border md:border-line-strong ${active ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"}`}
-        style={{ paddingTop: "env(safe-area-inset-top)", paddingBottom: "env(safe-area-inset-bottom)" }}
+        style={{
+          paddingTop: "env(safe-area-inset-top)",
+          paddingBottom: "env(safe-area-inset-bottom)",
+        }}
       >
         <header className="flex shrink-0 items-center justify-between gap-3 border-b border-line px-4 py-3">
           <div className="flex min-w-0 items-center gap-2">
@@ -363,6 +367,8 @@ export function SettingsModal({ initial, close }: { initial: string; close: () =
                     <Personal />
                   ) : topic === "models" ? (
                     <ModelSettings />
+                  ) : topic === "providers" ? (
+                    <ApiProviderSettings />
                   ) : topic === "apps" ? (
                     <Apps />
                   ) : topic === "shortcuts" ? (

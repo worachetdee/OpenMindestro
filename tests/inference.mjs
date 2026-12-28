@@ -33,6 +33,16 @@ export async function inference(p, backend) {
   await $(p, 'model-selected="file"').waitFor();
   await $(p, "model-open-chat").click();
   await $(p, 'chat-model="file"').waitFor();
+  // Selecting and leaving a personal key must work without a connection,
+  // keep the existing draft and restore the installed local model.
+  await $(p, "chat-api").click();
+  await $(p, "api-key").fill("fixture-openai-offline");
+  await $(p, "api-use").click();
+  await $(p, "api-open-chat").click();
+  await $(p, 'chat-model="api"').waitFor();
+  await $(p, "chat-setup-ai").click();
+  await $(p, 'chat-model="file"').waitFor();
+  assert.match(await input.inputValue(), /capital city of Japan/);
   await $(p, "chat-send").click();
   const answers = p.locator('[data-chat-msg="assistant"]');
   const models = p.locator('[data-chat-via="model"]');

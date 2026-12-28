@@ -467,11 +467,11 @@ export const LOCAL = {
     zht: "輸入 [[筆記標題]] 來連結筆記。加入 #標籤 或在標題下選擇專案。「整理」會建議相關筆記。「靈感」可用兩篇筆記寫出第三篇，並保留原文連結。",
   },
   chatHelp: {
-    en: "Ask Chat about your day, search notes or review a proposed change. For writing help, choose a local model in AI models. It reads just your current message and any one note you attach.",
-    ja: "チャットで今日の予定、ノートの検索、変更の確認ができます。文章作成には「AIモデル」でローカルモデルを選びます。モデルが読むのは今回のメッセージと添付したノート1件だけです。",
-    th: "ใช้แชตดูตาราง ค้นหาโน้ต หรือตรวจสอบข้อเสนอแก้ไข หากต้องการตัวช่วยเขียน ให้เลือกโมเดลในเครื่องที่เมนูโมเดล AI โมเดลอ่านเฉพาะข้อความนี้และโน้ตหนึ่งรายการที่คุณแนบ",
-    zh: "在聊天中查看日程、搜索笔记或确认建议的修改。如需写作帮助，请在「AI 模型」中选择本地模型。模型仅读取当前消息和你附上的一篇笔记。",
-    zht: "在聊天中查看行程、搜尋筆記或確認建議的修改。如需寫作協助，請在「AI 模型」中選取本機模型。模型只讀取目前的訊息和你附上的一篇筆記。",
+    en: "Ask Chat about your day, search notes or review a proposed change. For writing help, choose a local model in AI models or add a personal key in API keys. A provider receives the current message and any note you confirm.",
+    ja: "チャットで予定やノートの検索、変更の確認ができます。文章作成には「AIモデル」でローカルモデルを選ぶか、「APIキー」で自分のキーを追加します。提供元には今回のメッセージと送信を許可したノートが送られます。",
+    th: "ใช้แชตดูตาราง ค้นหาโน้ต หรือตรวจสอบข้อเสนอแก้ไข หากต้องการตัวช่วยเขียน เลือกโมเดลในเครื่องที่เมนูโมเดล AI หรือเพิ่มคีย์ที่เมนูคีย์ API ผู้ให้บริการจะได้รับข้อความนี้และโน้ตที่คุณยืนยัน",
+    zh: "在聊天中查看日程、搜索笔记或确认建议的修改。如需写作帮助，请在「AI 模型」中选择本地模型，或在「API 密钥」中添加个人密钥。提供商会收到当前消息及你确认发送的笔记。",
+    zht: "在聊天中查看行程、搜尋筆記或確認建議的修改。如需寫作協助，請在「AI 模型」中選取本機模型，或在「API 金鑰」中新增個人金鑰。供應商會收到目前訊息及你確認傳送的筆記。",
   },
   copyTitle: {
     en: "Keeping a copy",

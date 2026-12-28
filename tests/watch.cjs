@@ -26,13 +26,18 @@ http.Server.prototype.emit = function (type, ...args) {
       (r.url === "/api/health" || r.url === "/local-ai/starter.gguf") &&
       r.headers["x-test"] === "method" &&
       r.headers["content-length"] === "0";
+    const fixture =
+      process.argv[1]?.endsWith("/tests/provider-server.cjs") &&
+      r.url === "/api/ai" &&
+      r.method === "POST";
     if (
-      (r.method !== "GET" && r.method !== "HEAD" && !deliberate) ||
-      Number(r.headers["content-length"]) > 0 ||
-      r.headers["transfer-encoding"] ||
-      /quartz|foreign-sentinel|sketchclub|footbridge|renew.permit|green.umbrella|sunrise.drawing|ferry.plan|island.leaves|send.invoice|lantern.workshop|fictional.test|garden.desk|rice.%E2/i.test(
-        r.url + JSON.stringify(r.headers),
-      )
+      !fixture &&
+      ((r.method !== "GET" && r.method !== "HEAD" && !deliberate) ||
+        Number(r.headers["content-length"]) > 0 ||
+        r.headers["transfer-encoding"] ||
+        /quartz|foreign-sentinel|sketchclub|footbridge|renew.permit|green.umbrella|sunrise.drawing|ferry.plan|island.leaves|send.invoice|lantern.workshop|fictional.test|garden.desk|rice.%E2/i.test(
+          r.url + JSON.stringify(r.headers),
+        ))
     )
       process.stderr.write("Unexpected data sent to server\n");
   }

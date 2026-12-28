@@ -13,7 +13,7 @@ The editor autosaves. Wait for **Saved** before leaving. If a save is interrupte
 
 ## What leaves the tab
 
-The server listens on IPv4 loopback only. It serves static files, the read-only build checks `/api/health` and `/api/offline`, and an optional verified starter file at `/local-ai/starter.gguf`. The app never posts notes, prompts, passwords or attachments to it. Like any local web server it can see request paths, including the opaque note ID when you open a direct link. The server keeps no request log. It has no workspace database.
+The server listens on IPv4 loopback only. It serves static files, the read-only build checks `/api/health` and `/api/offline`, and an optional verified starter file at `/local-ai/starter.gguf`. With local models or workspace tools, the app keeps prompts and note contents in the browser. The optional personal API key feature uses the separate request described below. Like any local web server it can see request paths, including the opaque note ID when you open a direct link. The server keeps no request log. It has no workspace database.
 
 The app requests its own files from that address. It has no usage reporting, remote font loader, link previews or external update checks. Imported external images are not downloaded. Deliberately opening a web link leaves the app and contacts the destination. Files you import are read in the browser. Downloads go wherever your browser saves them. Keep exports out of shared folders if they contain private material.
 
@@ -25,12 +25,20 @@ Chat reads saved workspace records and labels local answers. Check the cited ite
 
 ## Optional local models
 
-**Local AI** labels generated text. The model gets the current prompt and, if you attach a note, its title and Markdown. It receives no other notes, image files, earlier messages or editing tools. An answer can be inaccurate. Review it before copying or saving it. **Workspace data** labels direct lookups and proposed task changes.
+**Local AI** labels locally generated text. The model gets the current prompt and, if you attach a note, its title and Markdown. It receives no other notes, image files, earlier messages or editing tools. An answer can be inaccurate. Review it before copying or saving it. **Workspace data** labels direct lookups and proposed task changes.
 
-The web app never contacts a model service. The inference software is part of the offline app. Weights are separate.
+Local models run without a provider. The inference software is part of the offline app. Weights are separate.
 
 - The optional source command `pnpm model` contacts Hugging Face and its download servers for one fixed file. It sends no workspace data. The verified file stays beside `server.cjs`. Opening AI models checks availability on loopback with a HEAD request. **Use SmolLM2** reads the file from that local server and verifies it before use.
 - **Choose GGUF file** reads the selected file directly in the browser. A file model runs in a local WebAssembly worker. IndexedDB database `om-inference-v1` keeps one model file. You can use it even when the local server is offline once the app is cached. Backups exclude model files. **Remove model** deletes the browser copy. It leaves your original file and any copy beside the server intact.
 - Some browsers offer a built-in model. The browser controls availability, network access during setup and on-device storage. **Download in browser** explicitly requests its installation. Ordinary prompts require the browser to report a ready model. **Workspace tools only** turns off model use and keeps downloaded files.
 
 Closing Chat stops an in-progress answer. Draft questions are kept in the tab’s session storage where available. The browser, its extensions and device backups have separate privacy controls.
+
+## Personal API keys
+
+- **Settings → API keys** is optional. Enter only your own key, using a trusted copy of the app, browser profile and local server. The app keeps keys in page memory. Reload, close the page or use **Clear key** to drop the key. Other tabs do not inherit it. A disabled key remains in memory. The app never writes keys to storage, URLs, the offline cache, logs or backups.
+- **Use API key** selects a provider without contacting it. **Refresh models** requests its list. **Test key** sends a fixed short message. A test or generation can cost money. The selected provider handles requests under its own terms and retention rules.
+- For these requests the page posts the key and request to `/api/ai` on the same loopback server. It forwards the request over HTTPS to the selected provider (OpenAI, Anthropic for Claude, Grok or DeepSeek). It does not store the request or accept custom destinations. The local server and the page must both be trusted. Extensions, developer tools and other software on the device may see the key. Never share a network capture with a real key in it.
+- For an AI reply the provider receives the current message. When a note is attached, review its title and text before confirming. The full Markdown can include sensitive links. The app does not send the rest of the workspace, previous messages or separate image files. Workspace tools and recognized agenda queries without attachments use local data. **Use local** switches back to the previous on-device choice.
+- Canceling a running request cannot retract data already sent or guarantee a refund. Errors keep the draft available and never send it to a different provider. Replies show their provider in Chat. The conversation, including any note text repeated in a reply, can appear in backups.

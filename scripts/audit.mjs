@@ -40,18 +40,63 @@ const forbidden =
 const bannedUI =
   /\b(?:login|log in|sign in|sign up|billing|upgrade plan|free trial|token balance|payment plan|delete account|API key|remote model|virtual currency|join the waitlist|pro plan|paid plan)\b|ログイン|アカウント|クラウド同期|アップグレード|クラウド保存|サブスクリプション|เข้าสู่ระบบ|บัญชีผู้ใช้|อัปเกรด|云同步|雲端同步|登录|登入|注册账号|帳戶|升级套餐|升級方案/i;
 const secret =
-  /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|(?:^|\W)(?:gh[ps]_[a-zA-Z0-9]{26,}|sk-(?:live|proj)-[a-zA-Z0-9]{16,}|AKIA[A-Z0-9]{16})|\/Users\/[^/]+\/|\/private\/var\/|(?:file:|link:|workspace:)\.\.\//;
+  /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|(?:^|\W)(?:gh[ps]_[a-zA-Z0-9]{26,}|(?:sk-(?:(?:ant|live|proj)-)?|xai-)[a-zA-Z0-9_-]{18,}|AKIA[A-Z0-9]{16})|\/Users\/[^/]+\/|\/private\/var\/|(?:file:|link:|workspace:)\.\.\//;
 const privateStorage = /\bmindestro[.:/-](?!(?:backup|vault)\b)|\b(?:Ekkamai|alpha-accepted)\b/i;
 const network =
   /\b(?:WebSocket|sendBeacon|EventSource|XMLHttpRequest|RTCPeerConnection|importScripts\(["']https?:|navigator\.share)\b/;
+const providerHandler = "apps/web/providers.cjs";
+const providerClient = "apps/web/lib/providers.ts";
+const providerOrigins = [
+  "https://api.anthropic.com",
+  "https://api.openai.com",
+  "https://api.deepseek.com",
+  "https://api.grok.com",
+];
+const providerText = [
+  providerClient,
+  providerHandler,
+  "apps/web/lib/settings-registry.ts",
+  "apps/web/components/settings/ApiProviderSettings.tsx",
+  "apps/web/locales/providers.ts",
+  "apps/web/locales/local.ts",
+];
 function inspect(file, text, { generated = false } = {}) {
-  reject(file, text, forbidden, "Excluded dependency or service");
+  const labels =
+    generated || providerText.includes(file) ? text.replace(/\b(?:anthropic|openai)\b/gi, "") : text;
+  reject(file, labels, forbidden, "Excluded dependency or service");
   reject(file, text, secret, "Private data or non-portable path");
   reject(file, text, privateStorage, "Unreviewed storage key, branding or asset");
-  if (generated) return;
-  reject(file, text, bannedUI, "Removed UI text");
+  if (generated) {
+    reject(
+      file,
+      text,
+      /https?:\/\/api\.(?:anthropic|openai|grok|deepseek|x)\./i,
+      "Browser provider URL",
+    );
+    return;
+  }
+  reject(
+    file,
+    providerText.includes(file) ? text.replace(/\bAPI keys?\b/gi, "") : text,
+    bannedUI,
+    "Removed UI text",
+  );
   reject(file, text, network, "Unexpected external communication");
-  if (file === "apps/web/lib/local-model.ts") {
+  if (file === providerClient || file === providerHandler) {
+    assert.equal((text.match(/\bfetch\s*\(/g) ?? []).length, 1);
+    assert.ok(text.includes('redirect: "error"') && text.includes('credentials: "omit"'));
+    if (file === providerClient) {
+      assert.ok(text.includes('fetch("/api/ai",') && text.includes('mode: "same-origin"'));
+      reject(file, text, /localStorage|sessionStorage|indexedDB|console\./, "Key storage or logging");
+    } else {
+      assert.ok(text.includes("fetch(base + path,") && text.includes("headers.origin !== origin"));
+      reject(file, text, /console\.|node:fs|node:net|node:http/, "Unexpected server capability");
+      assert.deepEqual(
+        [...text.matchAll(/https?:\/\/[a-z\d.-]+/gi)].map(([url]) => url).sort(),
+        providerOrigins.slice().sort(),
+      );
+    }
+  } else if (file === "apps/web/lib/local-model.ts") {
     assert.equal((text.match(/\bfetch\s*\(/g) ?? []).length, 2);
     assert.equal((text.match(/\bfetch\(starterPath,/g) ?? []).length, 2);
     assert.match(text, /const starterPath\s*=\s*"\/local-ai\/starter\.gguf";/);
@@ -60,12 +105,17 @@ function inspect(file, text, { generated = false } = {}) {
   reject(file, text, /\b(?:process\.env|NEXT_PUBLIC_|import\.meta\.env)\b/, "Runtime configuration");
   for (const [address] of text.matchAll(/https?:\/\/[a-z\d.-]+(?::\d+)?/gi)) {
     assert.ok(
-      ["http://www.w3.org", "http://127.0.0.1:47183"].includes(address),
+      ["http://www.w3.org", "http://127.0.0.1:47183"].includes(address) ||
+        (file === providerHandler && providerOrigins.includes(address)),
       "Unexpected application origin in " + file,
     );
   }
   for (const [endpoint] of text.matchAll(/\/api\/[a-z0-9_-]+/gi))
-    assert.ok(["/api/health", "/api/offline"].includes(endpoint), "Unexpected endpoint in " + file);
+    assert.ok(
+      ["/api/health", "/api/offline"].includes(endpoint) ||
+        (endpoint === "/api/ai" && [providerClient, "apps/web/server.cjs"].includes(file)),
+      "Unexpected endpoint in " + file,
+    );
 }
 let application = 0;
 for (const file of source) {
@@ -80,7 +130,8 @@ for (const file of source) {
   reject(file, contents, secret, "Private data or non-portable path");
   if (
     (/^apps\/web\/(app|components|locales|lib|fonts|public)\//.test(file) && format !== ".txt") ||
-    file === "apps/web/server.cjs"
+    file === "apps/web/server.cjs" ||
+    file === providerHandler
   ) {
     inspect(file, contents);
     application++;
@@ -174,6 +225,6 @@ console.log(
   checked,
   "generated files,",
   files.length,
-  "offline assets, SQLite and file-only inference WASM",
+  "offline assets, SQLite, local inference WASM and optional API-key boundary",
 );
 console.log("PASS source, web package and service worker allowlists", version);

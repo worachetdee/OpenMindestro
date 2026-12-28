@@ -24,6 +24,18 @@ export const twoNotes = [
   },
 ];
 export const $ = (p, key) => p.locator("[data-" + key + "]").first();
+// Overflow folds related controls together. A button can be hidden on
+// the first line, or visible below it while the toolbar is expanded.
+export async function toolbarAction(p, key) {
+  const button = $(p, key);
+  await button.waitFor({ state: "attached" });
+  if (!(await button.isVisible())) {
+    const more = $(p, "toolbar-more");
+    if ((await more.getAttribute("aria-expanded")) !== "true") await more.click();
+  }
+  await button.click();
+}
+
 export async function receive(p, click) {
   const [file] = await Promise.all([p.waitForEvent("download"), click()]);
   return readFile(await file.path());

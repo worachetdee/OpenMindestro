@@ -32,6 +32,14 @@ Chat can search notes, check the calendar and propose task changes immediately. 
 
 Type a prompt or attach one note with the paperclip. The wand on a saved note selects that note for you. Check the title and press **Send**. Only this message and the attached title and text go into the model. To keep a response, choose **Save as note**. Use short prompts with the starter model and check its answers. Return to **Workspace tools only** at any time.
 
+## Use your own API key
+
+1. Open [Settings → API keys](http://127.0.0.1:47183/settings/providers) or **API key** in Chat. Choose OpenAI, Claude, Grok or DeepSeek.
+2. Paste your key in the masked field. Select a model or enter its ID. **Refresh models** asks the provider for its list. **Test key** sends a short test prompt that may incur a charge. Both are optional.
+3. Select **Use API key → Open Chat**. Check the provider next to Send. Only the current message and any note you explicitly confirm are sent for generation. The provider’s terms and fees apply. The local server must be running and online.
+
+**Use local** returns to the previous on-device choice. Select the provider button in Chat to switch keys or manage them. In Settings, uncheck **Enabled** to take a key out of the chooser or select **Clear key** to remove it. Keys live in memory for this page only. Reloading or closing clears all keys. Never put keys in notes, a configuration file or a bug report. See [Privacy & storage](PRIVACY.md).
+
 ## Your first notes
 
 1. Choose **Import notes** and preview files or a folder. Use **Restore backup** to bring back a workspace, or **Start writing** to type straight away. The tour is optional.

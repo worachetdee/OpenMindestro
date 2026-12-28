@@ -66,6 +66,7 @@ export function sourceFiles() {
       "next.config.mjs",
       "postcss.config.mjs",
       "server.cjs",
+      "providers.cjs",
       "public/db-worker.js",
       "public/db-operations.js",
       "public/migrations.js",
@@ -78,7 +79,7 @@ export function manifest() {
   return JSON.parse(fs.readFileSync(path.join(root, web, "out/offline.json"), "utf8"));
 }
 export function buildFiles() {
-  const files = new Map([["server.cjs", web + "/server.cjs"]]);
+  const files = new Map(["server.cjs", "providers.cjs"].map((name) => [name, web + "/" + name]));
   for (const name of [...manifest().files, "/sw.js", "/offline.json"]) {
     assert.ok(
       /^\/(?:[a-zA-Z0-9_@.-]+\/)*[a-zA-Z0-9_@.-]+\.(?:html|json|js|css|wasm|woff2)$/.test(name) &&

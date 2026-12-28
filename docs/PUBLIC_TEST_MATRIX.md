@@ -13,6 +13,7 @@ Run `pnpm verify` after installing packages and the browser test image. [Contrib
 | `calendar` | Dates, board state across restart, overlapping events, available time and follow-up questions |
 | `layout` | Desktop navigation during scans, unread indicators, pinned columns, Calendar alignment, compact keyboard and simulated hinge clearance, themes, Thai fonts, overlays and motion |
 | `prefs` | Local profile, app visibility, shortcuts, languages, threading and a simulated browser model API |
+| `providers` | Same-origin checks, simulated model lists and replies, key testing, model choice, note confirmation, stopping, key removal, local routing and backup restore |
 | `companion` | Anchored Chat, keyboard dismissal, narrow tool menu, editor wand, fresh note text, one explicit send and expansion without losing a draft |
 | `browsers` and `offline` | Additional browser engines, service worker cache contents, startup without the server and shell replacement |
 

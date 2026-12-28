@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { $, backup, receive, rows, unpack } from "./files.mjs";
+import { $, backup, receive, rows, toolbarAction, unpack } from "./files.mjs";
 
 export async function gallery(p) {
   await $(p, "onboarding-next").click();
@@ -15,15 +15,8 @@ export async function gallery(p) {
   assert.match(await prose.innerText(), /Today/);
   assert.doesNotMatch(await prose.innerText(), /\{date\}/);
   const options = async (control = "note-files") => {
-    if (
-      !(await $(p, control).evaluate(
-        (el) =>
-          el.getBoundingClientRect().bottom <=
-          document.querySelector("[data-toolbar]").getBoundingClientRect().bottom,
-      ))
-    )
-      await $(p, "toolbar-more").click();
-    await $(p, control).click();
+    await $(p, "editor-popout").waitFor({ state: "hidden" });
+    await toolbarAction(p, control);
   };
   await options("download-menu");
   const plain = await receive(p, () => $(p, 'download="txt"').click());

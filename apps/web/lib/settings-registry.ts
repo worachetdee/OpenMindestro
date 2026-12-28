@@ -1,6 +1,7 @@
 import type { PixelIconName } from "./pixelicons";
 import { SETTINGS_NAV } from "@/locales/settings-navigation";
 import { TAB_LABELS } from "@/locales/settings";
+import { KEYS } from "@/locales/providers";
 import { AI } from "@/locales/inference";
 import { LOCAL } from "@/locales/local";
 import type { Msg } from "./i18n";
@@ -34,6 +35,12 @@ export const SETTINGS_PAGES = [
     icon: "wand",
     label: AI.title,
     terms: "ai assistant chat local model on device gguf writing browser smollm2",
+  },
+  {
+    id: "providers",
+    icon: "lock",
+    label: KEYS.title,
+    terms: "ai chat api keys byok provider openai claude anthropic grok xai deepseek",
   },
   {
     id: "apps",

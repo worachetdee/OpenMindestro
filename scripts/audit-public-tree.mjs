@@ -22,9 +22,18 @@ const FORBIDDEN_TEXT = [
   "api.anthropic.com",
   "api.openai.com",
   "api.x.ai",
+  "api.grok.com",
   "api.deepseek.com",
   "mindestro://auth",
   "window.mindnoteDesktop",
+];
+
+// Only the loopback handler may contain these exact, fixed API roots.
+const providerRoots = [
+  "https://api.openai.com/v1",
+  "https://api.anthropic.com/v1",
+  "https://api.grok.com/v1",
+  "https://api.deepseek.com",
 ];
 
 const BINARY_EXTENSIONS = new Set([
@@ -116,13 +125,17 @@ async function walk(root, current = root, findings = []) {
     if (!normalizedNotice(rel) && /[\w.+-]+@gmail\.com\b/i.test(content))
       findings.push(slash(rel) + ": personal contact");
     if (
-      /(?:gh[opsu]_[a-z0-9]{26,}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|\/Users\/[^/]+\/)/i.test(
+      /(?:\b(?:sk-(?:(?:ant|proj|live)-)?|xai-)[a-z0-9_-]{18,}|gh[opsu]_[a-z0-9]{26,}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|\/Users\/[^/]+\/)/i.test(
         content,
       )
     )
       findings.push(slash(rel) + ": secret or machine path");
+    const checked =
+      slash(rel) === "apps/web/providers.cjs"
+        ? providerRoots.reduce((text, root) => text.replace(JSON.stringify(root), '""'), content)
+        : content;
     for (const needle of FORBIDDEN_TEXT) {
-      if (content.includes(needle))
+      if (checked.includes(needle))
         findings.push(`${slash(rel)}: forbidden text ${JSON.stringify(needle)}`);
     }
   }
@@ -150,6 +163,18 @@ async function selfTest() {
       throw new Error("endpoint fixture was not rejected");
     }
 
+    const handler = join(root, "apps", "web", "providers.cjs");
+    await writeFile(handler, JSON.stringify(providerRoots));
+    if ((await auditPublicTree(root)).some((line) => line.includes("providers.cjs")))
+      throw Error("expected provider roots were rejected");
+    await writeFile(handler, '"https://api.openai.com/unapproved"');
+    await writeFile(join(root, "apps", "web", "lib", "example.ts"), "sk-" + "example".repeat(5));
+    findings = await auditPublicTree(root);
+    if (
+      !findings.some((line) => line.includes("providers.cjs")) ||
+      !findings.some((line) => line.includes("example.ts"))
+    )
+      throw Error("provider data guards failed");
     await writeFile(join(root, "apps", "web", "model.gguf"), "fake");
     await writeFile(join(root, "apps", "web", "lib", "contact.ts"), "synthetic" + "@gmail.com");
     findings = await auditPublicTree(root);

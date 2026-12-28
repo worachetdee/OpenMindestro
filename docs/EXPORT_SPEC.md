@@ -12,14 +12,14 @@ node scripts/audit-public-tree.mjs ../source-copy
 node scripts/package.mjs web ../web-copy
 ```
 
-The source package contains the project manifests, scripts, tests, documentation, repository safety files, web code, fonts, usage notices and license. It can be built independently. The web package contains `server.cjs`, the offline inventory, emitted assets and service worker, usage and storage documentation, notices and license. Start that copy with `node server.cjs` from the web directory.
+The source package contains the project manifests, scripts, tests, documentation, repository safety files, web code, fonts, usage notices and license. It can be built independently. The web package contains `server.cjs`, `providers.cjs`, the offline inventory, emitted assets and service worker, usage and storage documentation, notices and license. Start that copy with `node server.cjs` from the web directory.
 
 The packager validates each source path, rejects symlink traversal and unexpected files in selected directories, checks every copied file against its original and prints an inventory hash. For the runnable package it selects the build's explicit file list. It never recursively copies the working directory or local dependencies.
 
 ## Exclusions
 
 - Git history, local credentials, environment files, device configuration and user data
-- Model weights, external service clients and deployment files
+- Model weights, provider SDKs and deployment files
 - Developer dependencies, caches, raw framework intermediates and unreviewed static paths
 - Captures, local reports and private handoff materials
 

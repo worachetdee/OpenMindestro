@@ -7,7 +7,8 @@ The executable source of truth for a portable package is `scripts/package.mjs`. 
 | `apps/web/app` and `components` | Browser shell, UI and local styling. Review for accessible labels, inactive service controls and external assets. |
 | `apps/web/lib` and `locales` | Local logic, preferences, browser routing, file readers and language text. Review both stored identifiers and displayed text. |
 | `apps/web/public` | Database worker, operations, migrations and backup validation. SQLite files are generated from the locked public dependency during the build. |
-| `apps/web/server.cjs` | Fixed loopback origin, same-origin policy, explicit paths, GET and HEAD only. |
+| `apps/web/lib/providers.ts` and `apps/web/providers.cjs` | Page memory, four fixed provider destinations, request validation, redirects, cancellation and error filtering. |
+| `apps/web/server.cjs` | Fixed loopback origin, same-origin policy, explicit read paths and one guarded POST for API key use. |
 | `apps/web/scripts` | SQLite preparation, deterministic client inventory, browser-only inference adapter and offline manifest. |
 | `apps/web/fonts` and `notices` | Local WOFF2 files, SIL Open Font License texts, license inventory and runtime credits. |
 | `scripts` and `tests` | Packaging, validation, optional model setup and isolated browser journeys with synthetic workspaces. |
@@ -20,8 +21,10 @@ The executable source of truth for a portable package is `scripts/package.mjs`. 
 - `pnpm verify` checks a second source package from a clean home with the existing package store. It compares the portable builds byte for byte and runs headless browser tests in containers with no external network.
 - `pnpm test model` runs the optional real inference checks after the starter file has been prepared. The default test run never fetches weights.
 
+- `pnpm test providers` exercises four simulated provider connections, including errors and key removal. It requires no internet access or provider account.
+
 ## Origins and files
 
-The browser app reads same-origin assets. Its service worker caches the UI, fonts, SQLite and inference runtimes. It excludes prompts, user files and weights. The server exposes one optional starter file by a fixed route after checking its digest. A user-selected GGUF goes directly into the browser. The explicit setup command uses a pinned public revision and SHA-256 digest. The browser may manage its own model installation. Opening a web link deliberately leaves the local origin.
+The browser app reads same-origin assets. Its service worker caches the UI, fonts, SQLite and inference runtimes. It excludes prompts, user files and weights. The server exposes one optional starter file by a fixed route after checking its digest. A user-selected GGUF goes directly into the browser. The explicit setup command uses a pinned public revision and SHA-256 digest. The browser may manage its own model installation. Opening a web link deliberately leaves the local origin. Optional personal keys reach their provider through the loopback server only after an explicit request. See [Privacy & storage](../PRIVACY.md).
 
 See [Third-party notices](../THIRD_PARTY_NOTICES.md) for the exact browser inventory. Review new formats, links, embedded assets, imported data and executable dependencies manually. Automated checks cover specific failure patterns and cannot establish all properties of arbitrary changes.

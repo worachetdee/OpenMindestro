@@ -1,3 +1,4 @@
+import { providerGuards, providerUI, providerRestore } from "./providers.mjs";
 import { companion } from "./companion.mjs";
 import { inference } from "./inference.mjs";
 import { replacement, tryUpdate, confirmUpdate } from "./offline.mjs";
@@ -67,6 +68,7 @@ assert.ok(
     "writing",
     "prefs",
     "companion",
+    "providers",
     "model",
     "faults",
     "browsers",
@@ -126,7 +128,16 @@ async function browser(profile, config = {}) {
     serviceWorkers: config.storage ? "block" : "allow",
   });
   session.setDefaultTimeout(10000);
-  session.on("request", (request) => track(request, unexpected));
+  session.on("request", (request) => {
+    if (
+      config.providerCalls &&
+      request.method() === "POST" &&
+      request.url() === base + "/api/ai" &&
+      request.headers()["x-openmindestro"] === "ai"
+    ) {
+      config.providerCalls.push(request.postDataJSON());
+    } else track(request, unexpected);
+  });
   session.on("requestfailed", trackFailed);
   const watch = (p) =>
     p.on("websocket", (socket) => unexpected.add("WebSocket attempt " + socket.url()));
@@ -184,6 +195,31 @@ try {
       await inference(page, backend.name());
       await closeBrowser();
     }
+  }
+  if (group("providers")) {
+    await stop();
+    await start("tests/provider-server.cjs");
+    await providerGuards(base);
+    let packet;
+    for (const backend of [chromium, webkit, firefox]) {
+      const providerCalls = [];
+      await browser("providers-" + backend.name(), {
+        engine: backend,
+        providerCalls,
+        options:
+          backend === webkit
+            ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }
+            : {},
+      });
+      const data = await providerUI(page, providerCalls, backend.name());
+      if (data) packet = data;
+      await closeBrowser();
+    }
+    await stop();
+    await start();
+    await browser("provider-restore");
+    await providerRestore(page, packet);
+    await closeBrowser();
   }
   if (group("companion")) {
     await browser("companion-wide");

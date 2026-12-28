@@ -8,7 +8,7 @@
 4. Confirm the `.om-backup` file is in your downloads. Save a copy away from this browser and keep the password separately. A lost password cannot be reset.
 5. Before removing the original profile, test the backup in a fresh browser profile and check representative notes, images, links and dates.
 
-A protected copy contains the saved workspace, including trashed items, retained history, stored images, folders, tasks, board columns, events, note links, Spark sources, Mind positions, pins, import receipts, tutorial records and local Chat activity. It excludes unsaved drafts, browser preferences, name and avatar, downloaded model files, model preferences and the app's offline cache. Images can be retained after a note is permanently deleted so that remaining references and revisions can still work. Treat the whole file as sensitive.
+A protected copy contains the saved workspace, including trashed items, retained history, stored images, folders, tasks, board columns, events, note links, Spark sources, Mind positions, pins, import receipts, tutorial records and Chat activity, including replies and their provider labels. It excludes unsaved drafts, browser preferences, name and avatar, downloaded model files, model preferences, API keys and the app's offline cache. Images can be retained after a note is permanently deleted so that remaining references and revisions can still work. Treat the whole file as sensitive.
 
 The file uses compact JWE with PBES2-HS512+A256KW and A256GCM. The size limit is **64 MiB for the encoded file**, including protection and attachment encoding. If export exceeds that limit, keep the original profile intact and export readable Markdown copies. A Markdown copy cannot recover the entire database.
 

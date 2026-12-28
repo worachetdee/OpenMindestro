@@ -27,7 +27,7 @@ pnpm verify
 
 This checks types, builds, audits and exercises the web package. It then copies the allowlisted source into a fresh directory, installs from the local pnpm store with a frozen lockfile and an empty home, and repeats the checks. The two packaged web builds must match byte for byte in this environment. The build ID uses the source and dependency inputs, so rebuilding the same app avoids an unnecessary offline update. Chromium, Firefox and WebKit run headlessly with no host mounts, display or external network. Each sees only the web package, fabricated fixtures, test code and test libraries. It checks attempted requests, including worker requests, and monitors server connections.
 
-For a faster rerun after building, use `pnpm test` or specify one group, for example `pnpm test storage`. Groups include `main`, `writing`, `imports`, `archives`, `layout`, `companion`, `prefs`, `storage`, `faults`, `thinking`, `calendar`, `offline` and `browsers`. The model API contract test uses a stand-in. No model is required. Responsive tests simulate viewports and keyboard geometry.
+For a faster rerun after building, use `pnpm test` or specify one group, for example `pnpm test storage`. Groups include `main`, `writing`, `imports`, `archives`, `layout`, `companion`, `providers`, `prefs`, `storage`, `faults`, `thinking`, `calendar`, `offline` and `browsers`. The browser model and personal API key tests use stand-ins. The provider suite intercepts the local server’s outbound calls with synthetic fixtures. Never supply a real key. No model is required. Responsive tests simulate viewports and keyboard geometry.
 
 To exercise actual local inference, run `pnpm model` explicitly once, then `pnpm test model`. The test copies only the verified starter to its offline container. It runs Chromium, WebKit and Firefox on CPU. `pnpm model --check` only checks the existing file.
 
@@ -37,7 +37,7 @@ On a fresh checkout before installing dependencies, `npm run test:audit` tests t
 
 - `apps/web/app` and `components` hold the shell, editor, navigation, dialogs and settings. Keep controls keyboard-accessible and check all five languages, compact layouts, folding screens, dark overlays and reduced motion.
 - `apps/web/lib` contains the local store, autosave, import planning, suggestions, agenda answers and browser routing. `apps/web/public` contains the database worker, operations, migrations and restore validation. Test upgrades and failures using fictional data in disposable profiles.
-- `apps/web/server.cjs` serves the production and development builds. Keep its fixed loopback origin, request allowlist and read-only interface. The worker and server must agree about routes. Never send note contents to the server.
+- `apps/web/server.cjs` serves the production and development builds. Keep its fixed loopback origin and request allowlist. The worker and server must agree about routes. Only explicit provider requests may POST to `/api/ai`. Keep destination checks, note confirmation, key handling, cancellation and offline behavior covered by tests.
 - Update `scripts/icons.mjs` to select an icon from the public package. Regenerate with `node scripts/icons.mjs --write`. The audit checks every path against the installed SVGs.
 - Update the tests alongside behavior. When browser packages change, review the inventory and notices before running `node scripts/notices.mjs --write` after a build. Include the relevant full license texts.
 

@@ -1,4 +1,5 @@
 // One origin per browser workspace. Never switch ports on a bind failure.
+const providerRequest = require("./providers.cjs");
 const http = require("node:http");
 const { createHash } = require("node:crypto");
 // Optional, known public weights beside the server. Never serve a user
@@ -59,10 +60,11 @@ function serve() {
     res.setHeader("Cross-Origin-Resource-Policy", "same-origin");
     res.setHeader("X-DNS-Prefetch-Control", "off");
     res.setHeader("Referrer-Policy", "no-referrer");
-    res.setHeader("Cache-Control", "no-cache");
+    res.setHeader("Cache-Control", req.url === "/api/ai" ? "no-store" : "no-cache");
     res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()");
     if (req.headers.host !== host + ":" + port || (req.headers.origin && req.headers.origin !== origin))
       return end(403);
+    if (req.url === "/api/ai") return void providerRequest(req, res, origin);
     if (
       !["GET", "HEAD"].includes(req.method) ||
       req.headers["transfer-encoding"] ||

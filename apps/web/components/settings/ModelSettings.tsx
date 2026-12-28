@@ -16,11 +16,13 @@ import {
   useModelMode,
 } from "@/lib/local-model";
 import { AI } from "@/locales/inference";
+import { KEYS } from "@/locales/providers";
 import { CHAT } from "@/locales/chat";
 import { Button } from "../ui/Button";
 import { SettingsGroup as Group } from "./SettingsGroup";
 
 export function ModelSettings() {
+  const k = useT(KEYS);
   const t = useT(AI),
     chat = useT(CHAT);
   const mode = useModelMode();
@@ -111,6 +113,21 @@ export function ModelSettings() {
   );
   return (
     <>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-4">
+        <div>
+          <h2 className="font-display text-base font-medium leading-6">{k("title")}</h2>
+          <p className="mt-1 text-xs text-ink-2">{k("list")}</p>
+        </div>
+        <Button
+          data-model-api-keys
+          size="small"
+          icon="lock"
+          disabled={busy}
+          onClick={() => router.replace("/settings/providers")}
+        >
+          {mode === "api" ? k("manage") : k("use")}
+        </Button>
+      </div>
       <Group
         title={t("local")}
         action={

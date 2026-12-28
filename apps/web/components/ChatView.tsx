@@ -27,7 +27,19 @@ import {
   type Conversation,
 } from "@/lib/assistant";
 import { ModelError } from "@/lib/browser-writing";
-import { modelReply, useModelMode } from "@/lib/local-model";
+import { KEYS } from "@/locales/providers";
+import {
+  PROVIDERS,
+  providerIds,
+  providerReply,
+  replyProvider,
+  useProviders,
+  selectProvider,
+  releaseProvider,
+  ProviderError,
+  type Selection,
+} from "@/lib/providers";
+import { modelReply, useModelMode, writingInput } from "@/lib/local-model";
 import { AI } from "@/locales/inference";
 import { newId } from "@/lib/id";
 import { ChatMarkdown } from "./ChatMarkdown";
@@ -186,6 +198,7 @@ function ChatSurface({
   }, [drawer, visible, close]);
   const { open, notes, startDraft, create, version, reportReadError } = useCorpus();
   const ai = useT(AI);
+  const k = useT(KEYS);
   const t = useT(CHAT),
     w = useT(WORK),
     l = useT(LOCAL),
@@ -199,10 +212,22 @@ function ChatSurface({
     [error, setError] = useState(""),
     [ready, setReady] = useState(false),
     [busy, setBusy] = useState(false);
-  const [panel, setPanel] = useState<"history" | "activity" | "tools" | "attach" | null>(null),
+  const [panel, setPanel] = useState<"history" | "activity" | "tools" | "attach" | "providers" | null>(
+      null,
+    ),
     [remove, setRemove] = useState("");
   const mode = useModelMode();
   const model = mode !== "workspace";
+  const { active: api, saved } = useProviders();
+  const provider = api && PROVIDERS[api.provider].label;
+  const recipient = provider ? k("sendTo", { provider }) : w("localOnly");
+  const [review, setReview] = useState<{
+    selection: Selection;
+    noteId: string;
+    title: string;
+    body: string;
+    question: string;
+  }>();
   const [noteId, setNoteId] = useState("");
   const [filter, search] = useState("");
   const context = model ? notes.find((note) => note.id === noteId) : undefined;
@@ -210,7 +235,9 @@ function ChatSurface({
   const [prompt, setPrompt] = useState("");
   useEffect(() => {
     if (!model) setNoteId("");
-  }, [model]);
+    setReview(undefined);
+    setError("");
+  }, [model, api]);
   const operation = useRef<AbortController | null>(null),
     generation = useRef(0);
   const input = useRef<HTMLTextAreaElement>(null),
@@ -293,9 +320,30 @@ function ChatSurface({
     setRemove("");
     setNoteId("");
   };
-  const send = async (question = text, useModel = model) => {
+  const send = async (question = text, useModel = model, approved?: typeof review) => {
     const q = question.trim();
     if (!q || operation.current) return;
+    if (
+      approved &&
+      (api !== approved.selection ||
+        context?.id !== approved.noteId ||
+        context.title !== approved.title ||
+        context.content_md !== approved.body ||
+        approved.question !== q)
+    ) {
+      setError(k("changed"));
+      return;
+    }
+    if (api && context && useModel && !approved) {
+      setReview({
+        selection: api,
+        noteId: context.id,
+        title: context.title,
+        body: context.content_md,
+        question: q,
+      });
+      return;
+    }
     const op = new AbortController();
     operation.current = op;
     setError("");
@@ -312,18 +360,32 @@ function ChatSurface({
         .map((m) => m.body);
       const writing = useModel && mode !== "workspace" && (!!context || !workspaceRequest(q, prev));
       if (writing) setPrompt(q);
-      const response = writing
-        ? await modelReply(mode, q, context, op.signal, setPartial)
-        : await answerFromWorkspace(q, prev, lang);
+      let response;
+      if (!writing) {
+        response = await answerFromWorkspace(q, prev, lang);
+      } else if (mode === "api") {
+        if (!api) throw new ProviderError("changed");
+        const body = await providerReply(api, writingInput(q, context), op.signal);
+        response = { body, sources: context ? [context.id] : [] };
+      } else {
+        response = await modelReply(mode, q, context, op.signal, setPartial);
+      }
       if (op.signal.aborted) return;
-      await saveExchange(id, history.length === 0, q, response, writing);
+      await saveExchange(id, history.length === 0, q, response, writing, api?.provider);
       if (question === text) draft("");
       if (writing) setNoteId("");
       setPrompt("");
       setPartial("");
       await reload();
     } catch (error) {
-      if (!op.signal.aborted) setError(error instanceof ModelError ? ai(error.code) : t("fail"));
+      if (!op.signal.aborted)
+        setError(
+          error instanceof ProviderError
+            ? k(error.code)
+            : error instanceof ModelError
+              ? ai(error.code)
+              : t("fail"),
+        );
     } finally {
       setPrompt("");
       setPartial("");
@@ -424,7 +486,7 @@ function ChatSurface({
           <div className="min-w-0 flex-1">
             <h2 className="text-sm font-semibold leading-5">{nav("chat")}</h2>
             <div data-ai-context className="truncate text-xs leading-4 text-ink-2">
-              {context ? context.title || t("untitled") : w("localOnly")}
+              {context ? context.title || t("untitled") : recipient}
             </div>
           </div>
           {tools}
@@ -469,7 +531,9 @@ function ChatSurface({
                 className="motion-fade mx-auto flex w-full max-w-md flex-col items-start gap-2 py-4 text-left"
               >
                 <h1 className="font-display text-xl font-bold leading-snug text-ink">{w("home")}</h1>
-                <p className="text-sm leading-5 text-ink-2">{model ? ai("about") : ai("welcome")}</p>
+                <p className="text-sm leading-5 text-ink-2">
+                  {provider ? k("about", { provider }) : model ? ai("about") : ai("welcome")}
+                </p>
                 <button
                   type="button"
                   disabled={busy}
@@ -505,6 +569,7 @@ function ChatSurface({
                         {m.body}
                       </p>
                     );
+                  const via = m.role === "model" ? replyProvider(m.id) : undefined;
                   const ids = JSON.parse(m.sources) as string[];
                   const change = changes.find((c) => c.message_id === m.id);
                   return (
@@ -543,8 +608,8 @@ function ChatSurface({
                       </div>
                       {change && action(change)}
                       <div className="mt-1 flex flex-wrap items-center gap-1">
-                        <span className="mr-1 text-xs text-ink-2" data-chat-via={m.role}>
-                          {m.role === "local" ? t("via") : ai("local")}
+                        <span className="mr-1 text-xs text-ink-2" data-chat-via={via ?? m.role}>
+                          {m.role === "local" ? t("via") : via ? PROVIDERS[via].label : ai("local")}
                         </span>
                         {!change && (
                           <Button
@@ -652,21 +717,36 @@ function ChatSurface({
                 />
               )}
               <span
-                data-chat-local
-                className="min-w-0 flex-1 truncate px-2 text-xs text-ink-2"
-                title={w("localOnly")}
+                data-chat-local={api ? undefined : true}
+                className="min-w-0 flex-1 truncate text-xs text-ink-2 sm:px-1"
+                title={api ? api.model : recipient}
               >
-                {!drawer && w("localOnly")}
+                {!drawer && <span className="hidden sm:inline">{api ? api.model : recipient}</span>}
               </span>
+              <Button
+                data-chat-api={api?.provider ?? "setup"}
+                aria-haspopup="dialog"
+                variant={api ? "secondary" : "quiet"}
+                size="small"
+                title={api ? recipient + " · " + api.model : k("title")}
+                disabled={busy}
+                onClick={() =>
+                  providerIds.some((id) => saved[id]?.enabled)
+                    ? setPanel("providers")
+                    : router.push("/settings/providers")
+                }
+              >
+                {provider ?? k("key")}
+              </Button>
               <Button
                 data-chat-setup-ai
                 data-chat-model={mode}
                 variant={model ? "quiet" : started || text.trim() ? "secondary" : "primary"}
                 size="small"
                 disabled={busy}
-                onClick={() => router.push("/settings/models")}
+                onClick={() => (api ? releaseProvider() : router.push("/settings/models"))}
               >
-                {model ? ai("local") : ai("choose")}
+                {api ? k("switchLocal") : model ? ai("local") : ai("choose")}
               </Button>
               <Button
                 data-chat-send
@@ -674,7 +754,8 @@ function ChatSurface({
                 disabled={!busy && !text.trim()}
                 iconOnly
                 icon={busy ? "stop" : "send"}
-                aria-label={busy ? ai("stop") : t("send")}
+                title={busy ? ai("stop") : api ? recipient : t("send")}
+                aria-label={busy ? ai("stop") : api ? recipient : t("send")}
                 onClick={() => {
                   if (busy) {
                     operation.current?.abort();
@@ -690,16 +771,102 @@ function ChatSurface({
             </p>
           )}
         </div>
+        {review && (
+          <Dialog
+            title={k("sendTo", { provider: PROVIDERS[review.selection.provider].label })}
+            closeLabel={l("close")}
+            onClose={() => setReview(undefined)}
+          >
+            <div className="flex flex-col gap-3 text-sm leading-5">
+              <p data-api-confirm-note className="[overflow-wrap:anywhere]">
+                {k("confirmNote", {
+                  title: review.title || t("untitled"),
+                  provider: PROVIDERS[review.selection.provider].label,
+                })}
+              </p>
+              <div className="max-h-[32dvh] overflow-auto whitespace-pre-wrap rounded-corner bg-spot px-3 py-2 text-xs [overflow-wrap:anywhere]">
+                {review.body}
+              </div>
+              <div className="flex flex-wrap justify-end gap-2">
+                <Button data-api-cancel-note onClick={() => setReview(undefined)}>
+                  {k("cancel")}
+                </Button>
+                <Button
+                  data-api-send-note
+                  variant="primary"
+                  onClick={() => {
+                    setReview(undefined);
+                    void send(text, true, review);
+                  }}
+                >
+                  {k("sendTo", { provider: PROVIDERS[review.selection.provider].label })}
+                </Button>
+              </div>
+            </div>
+          </Dialog>
+        )}
         {panel && (
           <Dialog
-            title={panel === "attach" ? ai("attach") : panel === "activity" ? w("activity") : t(panel)}
+            title={
+              panel === "providers"
+                ? k("title")
+                : panel === "attach"
+                  ? ai("attach")
+                  : panel === "activity"
+                    ? w("activity")
+                    : t(panel)
+            }
             closeLabel={l("close")}
             onClose={() => {
               setPanel(null);
               setRemove("");
             }}
           >
-            {panel === "attach" ? (
+            {panel === "providers" ? (
+              <div className="flex min-w-0 flex-col gap-2">
+                {providerIds.map((id) => {
+                  const entry = saved[id];
+                  if (!entry?.enabled) return null;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      data-chat-switch={id}
+                      className="flex min-h-11 w-full min-w-0 items-center gap-3 rounded-corner px-3 text-left text-sm hover:bg-spot"
+                      onClick={() => {
+                        selectProvider({ provider: id, model: entry.model });
+                        setPanel(null);
+                      }}
+                    >
+                      <span>{PROVIDERS[id].label}</span>
+                      <span className="min-w-0 flex-1 truncate text-xs text-ink-2">{entry.model}</span>
+                      {api?.provider === id && <PixelIcon name="check" size={14} />}
+                    </button>
+                  );
+                })}
+                <div className="flex flex-wrap gap-2 border-t border-line pt-2">
+                  <Button
+                    data-chat-manage-keys
+                    icon="lock"
+                    onClick={() => {
+                      setPanel(null);
+                      router.push("/settings/providers");
+                    }}
+                  >
+                    {k("manage")}
+                  </Button>
+                  <Button
+                    variant="quiet"
+                    onClick={() => {
+                      setPanel(null);
+                      router.push("/settings/models");
+                    }}
+                  >
+                    {ai("title")}
+                  </Button>
+                </div>
+              </div>
+            ) : panel === "attach" ? (
               <div className="flex flex-col gap-2">
                 <input
                   type="search"

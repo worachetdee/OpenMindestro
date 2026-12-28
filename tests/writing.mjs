@@ -1,19 +1,9 @@
 import assert from "node:assert/strict";
-import { $, backup, closeSettings, settings, rows, unpack } from "./files.mjs";
+import { $, backup, closeSettings, settings, rows, toolbarAction, unpack } from "./files.mjs";
 const body = (p) => p.locator(".tiptap[contenteditable=true]").first();
 const ready = async (p) => $(p, 'save-state="saved"').waitFor();
-async function tools(p, key) {
-  const control = $(p, key);
-  const clipped = await control.evaluate(
-    (el) =>
-      el.getBoundingClientRect().bottom >
-      document.querySelector("[data-toolbar]").getBoundingClientRect().bottom + 1,
-  );
-  if (clipped) await $(p, "toolbar-more").click();
-  await control.click();
-}
 async function restoreVersion(p, match) {
-  await tools(p, "history-open");
+  await toolbarAction(p, "history-open");
   const v = p.locator("[data-revision]").filter({ hasText: match }).first();
   assert.equal(await $(p, "history-drawer").getAttribute("data-history-drawer"), "pane");
   await v.click();
@@ -24,7 +14,7 @@ async function restoreVersion(p, match) {
   await ready(p);
 }
 async function trash(p) {
-  await tools(p, "note-files");
+  await toolbarAction(p, "note-files");
   await $(p, "note-trash").click();
   await $(p, "note-trash").click();
   await $(p, "draft-editor").waitFor();

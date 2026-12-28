@@ -7,7 +7,7 @@ The web implementation lives directly under `apps/web`. This replaces the initia
 - The editor, local note library, Markdown file handoff, images, history, projects, templates, trash, recovery and protected backups.
 - Mind, Review and manual Sparks with local source links.
 - Tasks, goals, boards, calendar and reminders while the app is open.
-- Chat with workspace answers, reviewable task edits and optional browser-only generation.
+- Chat with workspace answers, reviewable task edits and optional generation with an on-device model or personal API key.
 - The loopback server, offline cache, keyboard and responsive layouts, translations, open fonts and icons, tests and notices.
 
 File import and export are the bridge between workspaces. No hosted edition, native app, external connectors, public profile or account system is planned here.

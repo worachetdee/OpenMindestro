@@ -2,6 +2,7 @@ import fs from "node:fs";
 import http from "node:http";
 import assert from "node:assert/strict";
 import path from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
 
 const base = "http://127.0.0.1:47183";
 const { files, routes, version } = JSON.parse(fs.readFileSync("apps/web/out/offline.json", "utf8"));
@@ -100,7 +101,7 @@ export async function serverChecks() {
     { method: "HEAD" },
   );
   assert.equal(asset.statusCode, 200);
-  assert.match(asset.headers["content-security-policy"], /connect-src 'self'/);
+  assert.match(asset.headers["content-security-policy"], /connect-src 'self';/);
   assert.match(asset.headers["content-security-policy"], /frame-ancestors 'none'/);
   assert.equal(asset.headers["x-dns-prefetch-control"], "off");
   assert.equal(asset.headers["referrer-policy"], "no-referrer");
@@ -112,6 +113,8 @@ export async function serverChecks() {
   );
   assert.equal((await check("/api/unknown")).statusCode, 404);
   assert.equal((await check("/server.cjs")).statusCode, 404);
+  assert.equal((await check("/providers.cjs")).statusCode, 404);
+  assert.equal((await check("/api/ai")).statusCode, 405);
   assert.equal((await check("/notes/1", { method: "HEAD" })).statusCode, 200);
   const starter = "/local-ai/starter.gguf";
   const found = process.env.OM_SUITE === "model";
@@ -129,9 +132,19 @@ export async function serverChecks() {
   console.log("PASS local file allowlist, origin and method checks, offline build discovery");
 }
 export async function verifyCache(page) {
-  await page.waitForFunction(() => navigator.serviceWorker?.controller?.state === "activated", null, {
-    timeout: 30000,
-  });
+  // Animation-frame polling can stall in headless Firefox after inference.
+  // Check both the registration and this tab from the test runner's clock.
+  const deadline = Date.now() + 30000;
+  while (true) {
+    const state = await page.evaluate(async () => {
+      const worker = navigator.serviceWorker;
+      const registration = await worker?.getRegistration();
+      return { active: registration?.active?.state, controller: worker?.controller?.state };
+    });
+    if (state.active === "activated" && state.controller === "activated") break;
+    assert.ok(Date.now() < deadline, "Offline worker did not activate " + JSON.stringify(state));
+    await delay(100);
+  }
   const data = await page.evaluate(async () => {
     const names = (await caches.keys()).filter((n) => n.startsWith("om-shell-v1-"));
     return {
