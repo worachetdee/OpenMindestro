@@ -226,4 +226,34 @@ export async function freshEditor(p) {
   console.log(
     "PASS empty draft layout, whitespace, title-first birth, stable title and body focus, exact reload",
   );
+
+  // Enter the next edit after the journal clears but before React can render the
+  // saved note. Ordinary keyboard timing only hits this window intermittently.
+  for (const [field, start, end] of [
+    [title, " at", " dusk"],
+    [body(p), " Add", " windows."],
+  ]) {
+    await field.focus();
+    await p.keyboard.press("Control+End");
+    await p.evaluate((suffix) => {
+      const onSave = () => {
+        if (Object.keys(localStorage).some((key) => key.startsWith("om-recovery-v1:"))) return;
+        window.removeEventListener("om:draft-recovery", onSave);
+        queueMicrotask(() => document.execCommand("insertText", false, suffix));
+      };
+      window.addEventListener("om:draft-recovery", onSave);
+    }, end);
+    await p.keyboard.insertText(start);
+    await p.waitForFunction((suffix) => {
+      const input = document.activeElement;
+      return (input?.value ?? input?.innerText)?.endsWith(suffix);
+    }, end);
+    await $(p, 'save-state="pending"').waitFor({ state: "hidden" });
+    assert.equal(await $(p, "save-state").getAttribute("data-save-state"), "saved");
+  }
+  await p.reload();
+  await ready(p);
+  assert.equal(await title.inputValue(), "Paper houses at dusk");
+  assert.equal(await body(p).innerText(), "Fold the corners. Add windows.");
+  console.log("PASS title and body edits at the instant a save finishes survive reload");
 }

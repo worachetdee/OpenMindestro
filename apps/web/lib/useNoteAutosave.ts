@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { NoteSaveQueue, type NotePatch, type SaveNote } from "@/lib/notesave";
 import { draftJournal, setRecoveryWriterActive } from "@/lib/draftrecovery";
 import { holdWork, releaseWork } from "@/lib/workguard";
@@ -14,14 +14,24 @@ export function useNoteAutosave(save: SaveNote, note?: NoteBaseline | null) {
   const saveRef = useRef(save);
   saveRef.current = save;
   const noteRef = useRef(note);
-  noteRef.current = note;
+  useLayoutEffect(() => {
+    noteRef.current = note;
+  }, [note]);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const queueRef = useRef<NoteSaveQueue | null>(null);
   if (!queueRef.current) {
     const writer = newId();
     queueRef.current = new NoteSaveQueue(
       writer,
-      (id, patch, expected) => saveRef.current(id, patch, expected),
+      async (id, patch, expected) => {
+        const result = await saveRef.current(id, patch, expected);
+        // A keystroke can arrive before React commits the refreshed note. Compare
+        // it with our acknowledged write, even if the previous props are still visible.
+        if (result.ok && noteRef.current?.id === id) {
+          noteRef.current = { ...noteRef.current, ...patch };
+        }
+        return result;
+      },
       draftJournal,
       () => {
         if (mounted.current && queueRef.current?.size) holdWork(`autosave:${writer}`);
