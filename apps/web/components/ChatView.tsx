@@ -699,7 +699,7 @@ function ChatSurface({
             />
             <div
               data-chat-controls
-              className={`flex items-center gap-0.5 ${drawer ? "pt-1" : "px-1 pb-1 md:px-1.5 md:pb-1.5"}`}
+              className={`@container flex items-center gap-0.5 ${drawer ? "pt-1" : "px-1 pb-1 md:px-1.5 md:pb-1.5"}`}
             >
               {model && notes.length > 0 && (
                 <Button
@@ -718,13 +718,18 @@ function ChatSurface({
               )}
               <span
                 data-chat-local={api ? undefined : true}
-                className="min-w-0 flex-1 truncate text-xs text-ink-2 sm:px-1"
+                className="@container min-w-0 flex-1 text-xs text-ink-2"
                 title={api ? api.model : recipient}
               >
-                {!drawer && <span className="hidden sm:inline">{api ? api.model : recipient}</span>}
+                {!drawer && (
+                  <span className="hidden truncate pl-1 @min-[5.5rem]:block @min-[6.5rem]:pl-2">
+                    {api ? api.model : recipient}
+                  </span>
+                )}
               </span>
               <Button
                 data-chat-api={api?.provider ?? "setup"}
+                className="@max-[18rem]:px-1"
                 aria-haspopup="dialog"
                 variant={api ? "secondary" : "quiet"}
                 size="small"
@@ -741,6 +746,7 @@ function ChatSurface({
               <Button
                 data-chat-setup-ai
                 data-chat-model={mode}
+                className="@max-[18rem]:px-1"
                 variant={model ? "quiet" : started || text.trim() ? "secondary" : "primary"}
                 size="small"
                 disabled={busy}

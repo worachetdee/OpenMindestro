@@ -42,6 +42,17 @@ async function keyboard(p, px = 0) {
   );
   await p.waitForTimeout(150);
 }
+async function composerLabels(p) {
+  const local = p.locator("[data-chat-local] > span");
+  await local.waitFor();
+  await p.evaluate(() => document.fonts.ready);
+  assert.equal(await local.innerText(), "On this device");
+  for (const part of [local, $(p, "chat-api"), $(p, "chat-setup-ai"), $(p, "chat-controls")]) {
+    await visible(part);
+    assert.ok(await part.evaluate((el) => el.scrollWidth <= el.clientWidth + 1), String(part));
+  }
+}
+
 export async function compact(p, width) {
   const nav = label(p, 'compact-navigation="' + (width === 390 ? "bar" : "rail") + '"');
   await visible($(p, "setup-restore"));
@@ -129,6 +140,8 @@ export async function compact(p, width) {
   await visible($(p, "backup-repeat"));
   await visible($(p, "backup-submit"));
   await keyboard(p);
+  await p.goto(new URL("/chat", p.url()).href);
+  await composerLabels(p);
   console.log(
     "PASS compact " +
       width +
@@ -150,6 +163,7 @@ export async function fold(p) {
   await left(label(p, "mind-pane"));
   await label(p, "compact-chat").click();
   await right($(p, "chat-input"));
+  await composerLabels(p);
   await $(p, "chat-input").focus();
   await keyboard(p, 295);
   await right($(p, "chat-input"));
