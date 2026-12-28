@@ -3,6 +3,17 @@
 # Linux container. No mounts, display sockets or host browser.
 set -eu -o pipefail
 cd "$(dirname "$0")/.."
+# Playwright v1.62.0-noble. CI and contributors use the same browser engines.
+case "$(uname -m)" in
+  arm64|aarch64) digest=5361940f845a5077926d54746122f7b68a121cc2aa27df6241087b774203fc44 ;;
+  x86_64|amd64) digest=02bbb2155cd7109e3e9c741941097ed1608cf8b6fa44ee2595896da2bdc1f471 ;;
+  *) echo "The browser suite requires arm64 or amd64." >&2; exit 1 ;;
+esac
+image="mcr.microsoft.com/playwright@sha256:$digest"
+if [[ "${1:-}" == --image ]]; then
+  printf '%s\n' "$image"
+  exit 0
+fi
 test -f apps/web/out/offline.json || { echo 'Run pnpm build first.' >&2; exit 1; }
 unset DOCKER_CONTEXT DOCKER_TLS_VERIFY DOCKER_CERT_PATH
 export COPYFILE_DISABLE=1
@@ -13,10 +24,6 @@ elif [[ -S /var/run/docker.sock ]]; then
 else
   echo 'A running local Docker socket is required.' >&2
   exit 1
-fi
-image=mcr.microsoft.com/playwright:v1.62.0-noble
-if [[ "$(uname -m)" == arm64 ]]; then
-  image=mcr.microsoft.com/playwright@sha256:5361940f845a5077926d54746122f7b68a121cc2aa27df6241087b774203fc44
 fi
 docker image inspect "$image" >/dev/null || { echo "First install the public Linux browser image with docker pull $image" >&2; exit 1; }
 

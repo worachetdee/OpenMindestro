@@ -6,14 +6,14 @@ Run `pnpm verify` after installing packages and the browser test image. [Contrib
 | --- | --- |
 | `writing` | Empty inline editor, focus, first save, title and body persistence, tags, links, Markdown, revisions, trash and restoration |
 | `main` | Import and deduplication, template and file handoff, linked ideas, custom task stages, conversation activity, backup comparison and navigation |
-| `storage` and `faults` | Browser persistence, fallback storage, temporary mode, interrupted writes, conflicts, recovery and isolation |
+| `storage` and `faults` | Browser persistence, fallback storage, temporary mode, interrupted writes, rejected project moves, conflicts, recovery and isolation |
 | `imports` | Folders, attachment paths, filenames, repeat imports, invalid files and size limits |
 | `archives` | Supported legacy archives, protected backup validation, rejected input and unchanged existing data |
-| `thinking` | Local organization, Review, connections, source notes and manual Sparks |
+| `thinking` | Local organization, Review, connections, source notes, manual Sparks, project tasks and keeping notes after removing their project |
 | `calendar` | Dates, board state across restart, overlapping events, available time and follow-up questions |
 | `layout` | Desktop navigation during scans, unread indicators, pinned columns, Calendar alignment, compact keyboard and simulated hinge clearance, themes, Thai fonts, overlays and motion |
-| `prefs` | Local profile, app visibility, shortcuts, languages, threading and a simulated browser model API |
-| `providers` | Same-origin checks, simulated model lists and replies, key testing, model choice, note confirmation, stopping, key removal, local routing and backup restore |
+| `prefs` | First-use links to AI models and API keys, local profile, app visibility, shortcuts, languages, threading and a simulated browser model API |
+| `providers` | Same-origin checks, simulated model lists and replies, key testing, model choice, note confirmation, stopping, key removal, local searches in five languages, agenda routing and backup restore |
 | `companion` | Anchored Chat, keyboard dismissal, narrow tool menu, editor wand, fresh note text, one explicit send and expansion without losing a draft |
 | `browsers` and `offline` | Additional browser engines, service worker cache contents, startup without the server and shell replacement |
 

@@ -53,14 +53,6 @@ const BINARY_EXTENSIONS = new Set([
   ".zip",
 ]);
 
-const CONTENT_ROOTS = ["apps", "tests", "docs"];
-const ROOT_CONTENT_FILES = new Set([
-  "package.json",
-  "pnpm-lock.yaml",
-  "pnpm-workspace.yaml",
-  "turbo.json",
-]);
-
 function slash(path) {
   return path.split(sep).join("/");
 }
@@ -68,7 +60,11 @@ function slash(path) {
 function deniedPath(rel) {
   const normalized = slash(rel);
   const parts = normalized.split("/");
-  if (/\.(?:gguf|part|pem|p8|keystore|pfx|p12|key|sqlite|sqlite3|db|om-backup|zip|dmg)$/i.test(rel))
+  if (
+    /\.(?:gguf|part|pem|p8|keystore|pfx|p12|key|(?:sqlite3?|db)(?:-(?:wal|shm|journal))?|om-backup|zip|dmg)$/i.test(
+      rel,
+    )
+  )
     return "private data or excluded binary";
   if (
     /^(?:apps\/(?!web(?:\/|$))|apps\/web\/(?:out|public\/sqlite3)(?:\/|$)|mcp(?:\/|$)|evidence(?:\/|$)|delivery(?:\/|$))/.test(
@@ -77,7 +73,7 @@ function deniedPath(rel) {
   )
     return "outside the public web source";
   if (FORBIDDEN_NAMES.includes(basename(normalized))) return "forbidden filename";
-  if (parts.some((part) => part.startsWith(".env"))) return "environment file";
+  if (parts.some((part) => part.startsWith(".env") || part === ".npmrc")) return "environment file";
   if (parts.some((part) => [".git", ".vercel", "node_modules", "certificates"].includes(part))) {
     return "private or generated directory";
   }
@@ -89,13 +85,6 @@ function deniedPath(rel) {
 // Preserve upstream contact information in third-party copyright notices.
 function normalizedNotice(rel) {
   return /^apps\/web\/(?:notices\/[\w.-]+\.txt|fonts\/[\w-]+\/OFL\.txt)$/.test(slash(rel));
-}
-function scanContent(rel) {
-  const normalized = slash(rel);
-  return (
-    ROOT_CONTENT_FILES.has(normalized) ||
-    CONTENT_ROOTS.some((root) => normalized === root || normalized.startsWith(`${root}/`))
-  );
 }
 
 async function walk(root, current = root, findings = []) {
@@ -112,24 +101,21 @@ async function walk(root, current = root, findings = []) {
       await walk(root, absolute, findings);
       continue;
     }
-    if (
-      !entry.isFile() ||
-      !scanContent(rel) ||
-      BINARY_EXTENSIONS.has(extname(entry.name).toLowerCase())
-    ) {
-      continue;
-    }
+    if (!entry.isFile() || BINARY_EXTENSIONS.has(extname(entry.name).toLowerCase())) continue;
     const content = await readFile(absolute, "utf8");
     if (/github\.com[/:][\w.-]+\/mindnote(?:\b|$)/i.test(content))
       findings.push(slash(rel) + ": private repository reference");
     if (!normalizedNotice(rel) && /[\w.+-]+@gmail\.com\b/i.test(content))
       findings.push(slash(rel) + ": personal contact");
     if (
-      /(?:\b(?:sk-(?:(?:ant|proj|live)-)?|xai-)[a-z0-9_-]{18,}|gh[opsu]_[a-z0-9]{26,}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|\/Users\/[^/]+\/)/i.test(
+      /(?:\b(?:sk-(?:(?:ant|proj|live)-)?|xai-)[a-z0-9_-]{18,}|gh[oprsu]_[a-z0-9]{26,}|github_pat_[a-z0-9_]{22,}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|\/Users\/[^/]+\/)/i.test(
         content,
       )
     )
       findings.push(slash(rel) + ": secret or machine path");
+    // The two scanners contain the literal strings they reject. Their own
+    // text still goes through the private data checks above.
+    if (["scripts/audit-public-tree.mjs", "scripts/audit.mjs"].includes(slash(rel))) continue;
     const checked =
       slash(rel) === "apps/web/providers.cjs"
         ? providerRoots.reduce((text, root) => text.replace(JSON.stringify(root), '""'), content)
@@ -187,6 +173,17 @@ async function selfTest() {
     findings = await auditPublicTree(root);
     if (!findings.some((line) => line.includes(".env.local"))) {
       throw new Error("environment fixture was not rejected");
+    }
+    await mkdir(join(root, "scripts"));
+    await mkdir(join(root, ".github", "workflows"), { recursive: true });
+    const extra = ["README.md", ".github/workflows/check.yml", "scripts/example.mjs", "other.txt"];
+    for (const file of extra) await writeFile(join(root, file), "sk-" + "example".repeat(5));
+    const local = [".npmrc", "notes.sqlite3-wal", "workspace.om-backup"];
+    for (const file of local) await writeFile(join(root, file), "fixture");
+    findings = await auditPublicTree(root);
+    for (const file of [...extra, ...local]) {
+      if (!findings.some((line) => line.startsWith(file + ":")))
+        throw Error("public data fixture was not rejected in " + file);
     }
   } finally {
     await rm(root, { recursive: true, force: true });

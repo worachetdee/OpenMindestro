@@ -11,13 +11,30 @@ permissions:
 jobs:
   audit:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
+          package-manager-cache: false
       - name: Test the audit tool
         run: npm run test:audit
       - name: Audit the public tree
         run: npm run audit:public
+      - name: Install from the public lockfile
+        run: |
+          npm install --global --ignore-scripts pnpm@10.29.2
+          pnpm install --frozen-lockfile
+      - name: Check types, build and audit the web package
+        run: |
+          pnpm typecheck
+          pnpm build
+          node scripts/audit.mjs
+      - name: Run offline browser tests
+        run: |
+          docker pull "$(bash scripts/test.sh --image)"
+          pnpm test
 

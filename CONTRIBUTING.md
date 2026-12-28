@@ -13,13 +13,13 @@ pnpm dev
 
 `pnpm typecheck` checks the web workspace. `pnpm build` prepares SQLite, exports the Next.js site, inventories its client modules and hashes the offline shell. After a build, `node scripts/audit.mjs` checks the dependency inventory, allowed sources and routes, generated files, storage names, notices, content policy hashes and service worker.
 
-Browser tests use a running local Docker engine with a Unix socket and a public Linux Playwright image. Pull the image once if missing. On an arm64 Mac use the pinned image.
+Browser tests use a running local Docker engine with a Unix socket and a public Linux Playwright image. Pull the pinned image for your arm64 or amd64 machine once.
 
 ```sh
-docker pull mcr.microsoft.com/playwright@sha256:5361940f845a5077926d54746122f7b68a121cc2aa27df6241087b774203fc44
+docker pull "$(bash scripts/test.sh --image)"
 ```
 
-On other platforms use `docker pull mcr.microsoft.com/playwright:v1.62.0-noble`. This download is a test prerequisite only. With the dependencies and image present, run
+With the dependencies and image present, run
 
 ```sh
 pnpm verify
@@ -27,7 +27,9 @@ pnpm verify
 
 This checks types, builds, audits and exercises the web package. It then copies the allowlisted source into a fresh directory, installs from the local pnpm store with a frozen lockfile and an empty home, and repeats the checks. The two packaged web builds must match byte for byte in this environment. The build ID uses the source and dependency inputs, so rebuilding the same app avoids an unnecessary offline update. Chromium, Firefox and WebKit run headlessly with no host mounts, display or external network. Each sees only the web package, fabricated fixtures, test code and test libraries. It checks attempted requests, including worker requests, and monitors server connections.
 
-For a faster rerun after building, use `pnpm test` or specify one group, for example `pnpm test storage`. Groups include `main`, `writing`, `imports`, `archives`, `layout`, `companion`, `providers`, `prefs`, `storage`, `faults`, `thinking`, `calendar`, `offline` and `browsers`. The browser model and personal API key tests use stand-ins. The provider suite intercepts the local server’s outbound calls with synthetic fixtures. Never supply a real key. No model is required. Responsive tests simulate viewports and keyboard geometry.
+For a quick end-to-end check after building, use `pnpm test main`. It covers writing, restart, offline access, import, planning, local Chat and a backup round trip. Run `pnpm test` for all standard groups. See the [test matrix](docs/PUBLIC_TEST_MATRIX.md) for individual commands. The browser model and personal API key tests use stand-ins. The provider suite intercepts the local server’s outbound calls with synthetic fixtures. Never supply a real key. No model is required. Responsive tests simulate viewports and keyboard geometry.
+
+The **Public safety** workflow checks pull requests and pushes to `main`. It scans the checkout before installation, installs the frozen dependencies, checks types, builds and audits the web package, then runs the standard browser groups with networking disabled. The second build from a clean source package and the optional real model run remain local checks.
 
 To exercise actual local inference, run `pnpm model` explicitly once, then `pnpm test model`. The test copies only the verified starter to its offline container. It runs Chromium, WebKit and Firefox on CPU. `pnpm model --check` only checks the existing file.
 

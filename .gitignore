@@ -10,7 +10,17 @@ dist/
 next-env.d.ts
 /apps/web/public/sqlite3/
 .env*
+.npmrc
 .DS_Store
+
+# Personal workspace files and database sidecars
+*.om-backup
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*
 
 # Locally selected model data is never part of the project.
 .om-model-*/

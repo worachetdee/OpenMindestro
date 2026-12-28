@@ -16,7 +16,7 @@ The executable source of truth for a portable package is `scripts/package.mjs`. 
 
 ## Checks
 
-- `npm run test:audit` checks the public-tree scanner against synthetic fixtures. `npm run audit:public` rejects private files, generated output, model files, symlinks, unintended application targets and known private-service references. Run it before installing packages or on a clean source package.
+- `npm run test:audit` checks the public-tree scanner against synthetic fixtures. `npm run audit:public` rejects private files, generated output, model files, symlinks, unintended application targets and known private-service references. It checks text for credential patterns across the checkout, including documentation, scripts and workflows. Review the diff yourself too. Run it before installing packages or on a clean source package.
 - `node scripts/audit.mjs` checks the app source, generated browser and server intermediates, pinned registry inputs, embedded script hashes, routes, offline asset hashes, WebAssembly files and license inventory. `scripts/icons.mjs` reproduces every pixel icon from the installed public SVGs.
 - `pnpm verify` checks a second source package from a clean home with the existing package store. It compares the portable builds byte for byte and runs headless browser tests in containers with no external network.
 - `pnpm test model` runs the optional real inference checks after the starter file has been prepared. The default test run never fetches weights.
