@@ -1,6 +1,6 @@
 # Security policy
 
-OpenMindestro is not yet at its first public release.
+OpenMindestro runs on loopback. When testing, use a separate browser profile and fictional notes. Keep backup files, prompts, credentials and note content out of reports.
 
 Please do not disclose a suspected vulnerability in a public issue. Use
 GitHub's private vulnerability reporting for this repository and include the

@@ -1,80 +1,27 @@
 # Public verification matrix
 
-This is the minimum acceptance matrix for the first runnable OpenMindestro
-snapshot. Existing private tests should be selected and adapted rather than
-copied wholesale.
+Run `pnpm verify` after installing packages and the browser test image. [Contributing](../CONTRIBUTING.md) lists the prerequisites. To repeat one group after building, use `pnpm test <group>`.
 
-## Build gates
+| Group | Examples checked |
+| --- | --- |
+| `writing` | Empty inline editor, focus, first save, title and body persistence, tags, links, Markdown, revisions, trash and restoration |
+| `main` | Import and deduplication, template and file handoff, linked ideas, custom task stages, conversation activity, backup comparison and navigation |
+| `storage` and `faults` | Browser persistence, fallback storage, temporary mode, interrupted writes, conflicts, recovery and isolation |
+| `imports` | Folders, attachment paths, filenames, repeat imports, invalid files and size limits |
+| `archives` | Supported legacy archives, protected backup validation, rejected input and unchanged existing data |
+| `thinking` | Local organization, Review, connections, source notes and manual Sparks |
+| `calendar` | Dates, board state across restart, overlapping events, available time and follow-up questions |
+| `layout` | Desktop navigation during scans, unread indicators, pinned columns, Calendar alignment, compact keyboard and simulated hinge clearance, themes, Thai fonts, overlays and motion |
+| `prefs` | Local profile, app visibility, shortcuts, languages, threading and a simulated browser model API |
+| `companion` | Anchored Chat, keyboard dismissal, narrow tool menu, editor wand, fresh note text, one explicit send and expansion without losing a draft |
+| `browsers` and `offline` | Additional browser engines, service worker cache contents, startup without the server and shell replacement |
 
-- Clean pnpm install from the public lockfile
-- TypeScript typecheck
-- Next.js production build
-- Generated prompts, icons, SQLite assets, and MCP artifact are current
-- Built chunks contain no excluded account, cloud, hosted-provider, or Electron
-  references
+The harness checks the loopback listener, port collision, method and host restrictions and unexpected requests. Chromium runs the full workflows. WebKit and Firefox cover selected persistence and offline journeys. Compact layouts and keyboard insets are emulated in Linux.
 
-## Storage
+## Real inference
 
-- Fresh OPFS database boot
-- IndexedDB snapshot fallback on an unsupported/insecure origin
-- Visible memory failure mode; no silent fallback
-- Multi-tab writer/reader coordination
-- Hung-worker recovery
-- Existing internal `mindnote` namespace profile opens without migration loss
-- Vault export and re-import round trip
-- Device-only purge leaves a clean local corpus
+Run `pnpm model` once with internet access, then `pnpm test model`. The second command uses the checked starter file in isolated offline browsers. It verifies a real generated answer, replacement failure, cache contents, reload, a selected source note, Stop, agenda routing and removal. The ordinary API fixture in `prefs` checks consent and error handling separately. A successful example does not predict the quality or speed of every model.
 
-## Notes and editor
+## Manual review
 
-- Draft-first note birth
-- Autosave and flush before note switch
-- Markdown and TipTap round trip
-- Wiki-link creation, phantom target, backlinks, and rename behavior
-- Tags, folders, pins, revisions, trash, restore, and permanent deletion
-- Images and attachments remain local and export correctly
-- Recents reorder after an edit
-
-## Mind and planning
-
-- Deterministic graph and arrangement output
-- Agent seat band and goal orbit geometry
-- Drag pin persistence
-- Notes, stitches, calendar, and kanban local workflows
-- Travel is absent from `0.1.0`
-
-## Local AI
-
-- No model download before explicit consent
-- Model cache restore
-- Embeddings and semantic search
-- Chat over corpus with citations
-- Ghost text, summaries, rewrite proposals, and conduct
-- Apply/dismiss discipline: no proposal writes without the user's action
-- Missing/disabled model is a visible named state
-- No hosted endpoint request
-
-## Local agents
-
-- Agent birth and role note
-- Local engine only
-- Explicit read, draft, propose, and own-note permissions
-- No internet permission or provider pin in UI/runtime
-- Retiring a seat preserves its note; deleting its note retires the agent
-
-## Import, export, and MCP
-
-- Markdown, text, and HTML import
-- Date and folder preservation
-- Portable Markdown vault export
-- Snapshot MCP protocol negotiation and every public tool
-- MCP write containment and additive-only capture behavior
-
-## User-facing audit
-
-- Visible name is OpenMindestro
-- No account, cloud, paid tier, API-key, Supabase, Electron, or private-roadmap
-  copy
-- Local storage and model-network behavior are described accurately
-- Credits and third-party notices are present
-- Keyboard, touch, reduced-motion, and supported-language smoke checks
-
+Check the first blank note before entering text as well as a saved note. Compare typography, toolbar spacing, sidebar position, keyboard focus, dark overlays and reduced motion. Verify labels, action menus and the presence of a useful local path when no model is available. Use fictional data for recordings and bug reports.

@@ -1,0 +1,14 @@
+
+
+@font-face {
+  font-family: "Noto Sans Thai Looped Fallback";
+  src: local("Arial");
+  ascent-override: 117.56%;
+  descent-override: 32.92%;
+  line-gap-override: 0.00%;
+  size-adjust: 106.33%;
+}
+
+body {
+  --font-noto-thai: "Noto Sans Thai Looped", "Noto Sans Thai Looped Fallback";
+}

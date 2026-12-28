@@ -1,14 +1,42 @@
 {
   "name": "openmindestro",
   "private": true,
-  "version": "0.0.0",
-  "license": "Apache-2.0",
+  "version": "0.1.0",
+  "packageManager": "pnpm@10.29.2",
   "engines": {
-    "node": ">=22"
+    "node": "22.x"
   },
   "scripts": {
-    "audit:public": "node scripts/audit-public-tree.mjs .",
-    "test:audit": "node scripts/audit-public-tree.mjs --self-test"
-  }
+    "build": "pnpm --filter @openmindestro/web build",
+    "start": "node apps/web/server.cjs",
+    "typecheck": "pnpm --filter @openmindestro/web typecheck",
+    "verify": "bash scripts/verify.sh",
+    "dev": "pnpm build && node apps/web/server.cjs",
+    "test": "bash scripts/test.sh",
+    "model": "node scripts/model.mjs",
+    "test:audit": "node scripts/audit-public-tree.mjs --self-test",
+    "audit:public": "node scripts/audit-public-tree.mjs ."
+  },
+  "pnpm": {
+    "overrides": {
+      "nanoid@3.3.16": "3.3.18",
+      "uuid@7.0.3": "11.1.1",
+      "brace-expansion@1": "1.1.22",
+      "brace-expansion@2": "2.1.8",
+      "brace-expansion@5": "5.1.6",
+      "minimatch@9": "11.0.27",
+      "minimatch@10": "11.0.27",
+      "prosemirror-view@1": "1.42.3",
+      "semver@5": "5.7.3",
+      "semver@6": "6.3.2",
+      "semver@7": "7.8.6",
+      "sharp@0.34.5": "0.35.6",
+      "source-map-js@1": "1.3.0"
+    }
+  },
+  "devDependencies": {
+    "playwright": "1.62.0",
+    "prettier": "3.8.3"
+  },
+  "license": "Apache-2.0"
 }
-

@@ -4,18 +4,13 @@ import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promis
 import { tmpdir } from "node:os";
 import { basename, extname, join, relative, resolve, sep } from "node:path";
 
-const FORBIDDEN_PARTS = [
-  ".env",
-  ".vercel",
-  ".next",
-  "node_modules",
-  "certificates",
-  "apps/desktop",
-  "_brief",
-];
+import { fileURLToPath } from "node:url";
 
 const FORBIDDEN_NAMES = [
   "HANDOVER.md",
+  "BRIEF.md",
+  "ENGINEERING.md",
+  "HANDOFF.md",
   "STATUS.md",
   "DECISIONS.md",
   "CHANGELOG.md",
@@ -30,16 +25,26 @@ const FORBIDDEN_TEXT = [
   "api.deepseek.com",
   "mindestro://auth",
   "window.mindnoteDesktop",
-  "github.com/worachetdee/mindnote",
-  "worachet.dee@gmail.com",
 ];
 
 const BINARY_EXTENSIONS = new Set([
-  ".avif", ".gif", ".ico", ".icns", ".jpeg", ".jpg", ".pdf", ".png",
-  ".sqlite", ".wasm", ".webp", ".woff", ".woff2", ".zip",
+  ".avif",
+  ".gif",
+  ".ico",
+  ".icns",
+  ".jpeg",
+  ".jpg",
+  ".pdf",
+  ".png",
+  ".sqlite",
+  ".wasm",
+  ".webp",
+  ".woff",
+  ".woff2",
+  ".zip",
 ]);
 
-const CONTENT_ROOTS = ["apps", "mcp"];
+const CONTENT_ROOTS = ["apps", "tests", "docs"];
 const ROOT_CONTENT_FILES = new Set([
   "package.json",
   "pnpm-lock.yaml",
@@ -54,23 +59,33 @@ function slash(path) {
 function deniedPath(rel) {
   const normalized = slash(rel);
   const parts = normalized.split("/");
+  if (/\.(?:gguf|part|pem|p8|keystore|pfx|p12|key|sqlite|sqlite3|db|om-backup|zip|dmg)$/i.test(rel))
+    return "private data or excluded binary";
+  if (
+    /^(?:apps\/(?!web(?:\/|$))|apps\/web\/(?:out|public\/sqlite3)(?:\/|$)|mcp(?:\/|$)|evidence(?:\/|$)|delivery(?:\/|$))/.test(
+      normalized,
+    )
+  )
+    return "outside the public web source";
   if (FORBIDDEN_NAMES.includes(basename(normalized))) return "forbidden filename";
   if (parts.some((part) => part.startsWith(".env"))) return "environment file";
   if (parts.some((part) => [".git", ".vercel", "node_modules", "certificates"].includes(part))) {
     return "private or generated directory";
   }
   if (parts.some((part) => part.startsWith(".next"))) return "build output";
-  if (normalized === "apps/desktop" || normalized.startsWith("apps/desktop/")) {
-    return "desktop source";
-  }
   if (normalized === "_brief" || normalized.startsWith("_brief/")) return "private brief";
   return null;
 }
 
+// Preserve upstream contact information in third-party copyright notices.
+function normalizedNotice(rel) {
+  return /^apps\/web\/(?:notices\/[\w.-]+\.txt|fonts\/[\w-]+\/OFL\.txt)$/.test(slash(rel));
+}
 function scanContent(rel) {
   const normalized = slash(rel);
-  return ROOT_CONTENT_FILES.has(normalized) || CONTENT_ROOTS.some(
-    (root) => normalized === root || normalized.startsWith(`${root}/`),
+  return (
+    ROOT_CONTENT_FILES.has(normalized) ||
+    CONTENT_ROOTS.some((root) => normalized === root || normalized.startsWith(`${root}/`))
   );
 }
 
@@ -79,7 +94,7 @@ async function walk(root, current = root, findings = []) {
     const absolute = join(current, entry.name);
     const rel = relative(root, absolute);
     if (rel === ".git" || rel.startsWith(`.git${sep}`)) continue;
-    const denial = deniedPath(rel);
+    const denial = entry.isSymbolicLink() ? "symbolic link" : deniedPath(rel);
     if (denial) {
       findings.push(`${slash(rel)}: ${denial}`);
       if (entry.isDirectory()) continue;
@@ -88,13 +103,27 @@ async function walk(root, current = root, findings = []) {
       await walk(root, absolute, findings);
       continue;
     }
-    if (!entry.isFile() || !scanContent(rel) || BINARY_EXTENSIONS.has(extname(entry.name).toLowerCase())) {
+    if (
+      !entry.isFile() ||
+      !scanContent(rel) ||
+      BINARY_EXTENSIONS.has(extname(entry.name).toLowerCase())
+    ) {
       continue;
     }
-    const content = await readFile(absolute, "utf8").catch(() => null);
-    if (content === null) continue;
+    const content = await readFile(absolute, "utf8");
+    if (/github\.com[/:][\w.-]+\/mindnote(?:\b|$)/i.test(content))
+      findings.push(slash(rel) + ": private repository reference");
+    if (!normalizedNotice(rel) && /[\w.+-]+@gmail\.com\b/i.test(content))
+      findings.push(slash(rel) + ": personal contact");
+    if (
+      /(?:gh[opsu]_[a-z0-9]{26,}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|\/Users\/[^/]+\/)/i.test(
+        content,
+      )
+    )
+      findings.push(slash(rel) + ": secret or machine path");
     for (const needle of FORBIDDEN_TEXT) {
-      if (content.includes(needle)) findings.push(`${slash(rel)}: forbidden text ${JSON.stringify(needle)}`);
+      if (content.includes(needle))
+        findings.push(`${slash(rel)}: forbidden text ${JSON.stringify(needle)}`);
     }
   }
   return findings;
@@ -121,6 +150,14 @@ async function selfTest() {
       throw new Error("endpoint fixture was not rejected");
     }
 
+    await writeFile(join(root, "apps", "web", "model.gguf"), "fake");
+    await writeFile(join(root, "apps", "web", "lib", "contact.ts"), "synthetic" + "@gmail.com");
+    findings = await auditPublicTree(root);
+    if (
+      !findings.some((line) => line.includes("model.gguf")) ||
+      !findings.some((line) => line.includes("personal contact"))
+    )
+      throw Error("public data guards failed");
     await writeFile(join(root, ".env.local"), "SECRET=test\n");
     findings = await auditPublicTree(root);
     if (!findings.some((line) => line.includes(".env.local"))) {
@@ -146,7 +183,6 @@ async function main() {
   console.log(`OpenMindestro public-tree audit passed: ${root}`);
 }
 
-if (resolve(process.argv[1]) === resolve(new URL(import.meta.url).pathname)) {
+if (resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   await main();
 }
-

@@ -1,49 +1,48 @@
 # OpenMindestro
 
-OpenMindestro is a local-only mindspace for notes, writing, planning, and
-on-device AI. It is the open-source web edition of mindestro.
+Write Markdown, connect notes and plan your day in a browser on your own device. Your work lives in the browser profile you choose. No sign-in, subscription, external service or model is required.
 
-The project is being extracted from the private mindestro codebase as a clean,
-history-free repository. The first milestone preserves the local product while
-removing accounts, cloud synchronization, hosted AI providers, billing, and
-private release infrastructure.
+## Start the local web app
 
-## Planned first release
+With the **prebuilt web folder**, use Node.js 22. From the directory containing `server.cjs`, run
 
-- Markdown-canonical notes and wiki-links
-- Local SQLite storage in the browser
-- Writing, search, stitches, and revisions
-- The spatial mind view
-- Local embeddings and on-device AI
-- Local agents constrained to local capabilities
-- Markdown vault import and export
-- Browser-compatible MCP snapshot bridge
-
-The initial public edition is web-only. The desktop application is outside the
-first release.
-
-## Status
-
-Repository setup and extraction planning are in progress. Application source
-will be added after the public-boundary, asset, and dependency audits are
-complete.
-
-Planning documents:
-
-- [Extraction plan](docs/EXTRACTION_PLAN.md)
-- [Source and dependency audit](docs/AUDIT_MANIFEST.md)
-- [Local edition boundary](docs/EDITION_BOUNDARY.md)
-- [History-free export specification](docs/EXPORT_SPEC.md)
-- [Public verification matrix](docs/PUBLIC_TEST_MATRIX.md)
-
-The repository runs an executable public-tree audit on every change. Until the
-application source arrives, run:
-
-```bash
-npm run test:audit
-npm run audit:public
+```sh
+node server.cjs
 ```
 
-## License
+With the **source tree**, use Node.js 22 and pnpm 10.29.2. From the project root, run
 
-Licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE).
+```sh
+pnpm install --frozen-lockfile
+pnpm build
+pnpm start
+```
+
+Open **[http://127.0.0.1:47183](http://127.0.0.1:47183)** yourself in a current browser. A regular Chromium profile with site storage enabled is recommended. Save that exact address. On later visits, start the server with the same single command. Press Ctrl+C in the terminal to stop it.
+
+The first source install needs public npm packages. The prebuilt folder works offline from the first visit. Leave the server running while the browser saves the offline copy. Check **Settings → Help & about** for the offline build. Once ready, that profile can reopen the app even with the server stopped. After replacing the build, start the server, load the app and let the new copy finish caching. Save your work and close all OpenMindestro tabs before reopening.
+
+## Local AI without a key
+
+Chat can search notes, check the calendar and propose task changes immediately. For writing, summaries and questions about a specific note, choose an on-device model in [Settings → AI models](http://127.0.0.1:47183/settings/models). Open Chat using the bottom-right button or the compact Chat control.
+
+- **Starter model from source.** Run `pnpm model` once in the source root. This optional command uses the internet to download and verify a 105 MB English model. Reopen AI models and select **Use SmolLM2**, then **Open Chat**.
+- **Local file.** Choose **Choose GGUF file** and select a trusted, single-file chat model with an embedded chat template. One example is [SmolLM2 135M Instruct Q4_K_M](https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF/blob/09816acd5d99df7be770d85ea30822623dab342c/SmolLM2-135M-Instruct-Q4_K_M.gguf). Save the file on your device first. This path works with the prebuilt web folder too.
+- **Browser model.** When supported, use a model your browser manages. A browser download can require several GB and starts only when you choose it.
+
+Type a prompt or attach one note with the paperclip. The wand on a saved note selects that note for you. Check the title and press **Send**. Only this message and the attached title and text go into the model. To keep a response, choose **Save as note**. Use short prompts with the starter model and check its answers. Return to **Workspace tools only** at any time.
+
+## Your first notes
+
+1. Choose **Import notes** and preview files or a folder. Use **Restore backup** to bring back a workspace, or **Start writing** to type straight away. The tour is optional.
+2. Use **Review** to check suggested links or moves. **Sparks** opens two source notes so you can write a third. Your idea keeps links back to both.
+3. Turn a note into a task, set a date and choose a board column. Try asking Chat “What’s on my plate today?” and “And tomorrow?” Local answers use your saved work. Proposed changes wait for your approval and can be undone.
+4. Press **Ctrl+K** or **⌘K** for search and commands. Settings includes keyboard shortcuts, language, appearance, your name and avatar, and controls for which views appear.
+
+**Before changing profiles or clearing site data**, use **Settings → Data & recovery → Create backup**. Clearing this site's data can erase your entire workspace. Copying the web folder alone leaves your notes behind. If you see the temporary storage warning, download your work before closing or reloading.
+
+For a busy port, stop your other copy or identify what is using port 47183. The server never picks another port. If you see an empty workspace unexpectedly, check the profile and address before importing anything.
+
+Read [Privacy & storage](PRIVACY.md), [Backups & file transfer](BACKUPS.md) and [Third-party notices](THIRD_PARTY_NOTICES.md). The source tree also includes `CONTRIBUTING.md` and `pnpm verify`.
+
+OpenMindestro is licensed under the [Apache License, Version 2.0](LICENSE). Third-party components retain their own terms.

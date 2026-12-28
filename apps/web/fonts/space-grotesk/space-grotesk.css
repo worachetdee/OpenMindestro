@@ -1,0 +1,14 @@
+
+
+@font-face {
+  font-family: "Space Grotesk Fallback";
+  src: local("Arial");
+  ascent-override: 89.71%;
+  descent-override: 26.62%;
+  line-gap-override: 0.00%;
+  size-adjust: 109.69%;
+}
+
+body {
+  --font-grotesk: "Space Grotesk", "Space Grotesk Fallback";
+}

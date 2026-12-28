@@ -1,92 +1,21 @@
 # Local edition boundary
 
-## Goal
+The product is a browser workspace at `http://127.0.0.1:47183`. Desktop, phone and folding-screen layouts use the same app. There is no hosted deployment target or companion process for model inference.
 
-The public build must exclude cloud and hosted-provider code from its module
-graph, not merely hide those features at runtime.
+## Browser and server
 
-## Recommended private-source seam
+`apps/web/server.cjs` binds IPv4 loopback. It rejects a mismatched Host or Origin, methods other than GET and HEAD, and requests with bodies. It serves an explicit static file inventory, known page routes, two build checks and an optional verified model file. The server cannot read the browser's notes database. A busy port is an error because changing the origin would select a different workspace.
 
-Introduce a small compile-time edition module in the private source:
+`apps/web/app` mounts the workspace. `lib/router.ts` keeps internal navigation on the same origin. The local name, avatar, language, appearance, app visibility and keyboard preferences belong to the current browser profile. Other browsers and profiles start independently.
 
-```ts
-export const EDITION = "full" as "full" | "local";
+SQLite runs in a worker, using browser storage. Imported files, exports and protected backups are the transfer paths. Retain archive identifiers when changing product copy. Never activate restored work, import a provider credential or run text from a file as a command. See [Backups and file transfer](../BACKUPS.md).
 
-export const CAPABILITIES = {
-  account: EDITION === "full",
-  cloudSync: EDITION === "full",
-  hostedAi: EDITION === "full",
-  desktopBridge: EDITION === "full",
-  externalMapTiles: EDITION === "full",
-} as const;
-```
+## What Chat can do
 
-This registry controls presentation, but it is not enough to remove modules
-from a client bundle. Static imports are resolved before runtime conditions.
+- Workspace lookups use saved local data. Opening time slots, reminders, Review, Sparks and scheduling need no model. A proposed task edit carries the note version, previous value and prospective value. Approval and undo check the saved state before applying changes.
+- Optional text generation uses one local GGUF file or the browser's own on-device language model. The editor wand selects a note. The user sends the prompt. Generated text has no write or tool authority. Saving a reply creates a separate note on request.
+- The browser app has no remote model client, credential input or automatic model download. The source-only `pnpm model` command can prepare an optional starter file. A browser-managed model may require the user to start a download through the browser. See [Privacy and storage](../PRIVACY.md).
 
-For hard boundaries, use edition-specific implementations with stable APIs:
+## Review a change
 
-```text
-lib/edition/account.full.ts      lib/edition/account.local.ts
-lib/edition/ai.full.ts           lib/edition/ai.local.ts
-lib/edition/purge.full.ts        lib/edition/purge.local.ts
-lib/edition/desktop.full.ts      lib/edition/desktop.local.ts
-```
-
-The private build selects implementations through generated aliases or through
-the history-free exporter. OpenMindestro receives only `.local` implementations
-renamed to their stable public paths.
-
-## Required seams
-
-### Account
-
-Local implementation exposes no hooks, modal, session, identity, or settings
-topic. Shared profile UI renders only local avatar and preferences.
-
-### Purge
-
-Both editions share a `purgeAllNotes()` contract:
-
-- full: delete remote vault first, abort on remote failure, then delete local;
-- local: delete local corpus and attachments only.
-
-This removes the current direct `StorageSettings -> cloudnotes` dependency.
-
-### AI
-
-The local engine exports the same call surface used by chat, rewrite, summaries,
-ghost writing, conduct, and agents, but supports only `builtin` and development
-`mock`. Provider keys, pins, endpoints, costs, and API gates do not compile.
-
-The `ask` pass changes its default from API to built-in. Engine choices return
-only `builtin` in the public edition.
-
-### Agents
-
-The public agent model may keep database columns for schema compatibility, but
-public UI and runtime ignore provider/model pins. Internet permission is absent,
-not merely disabled. Read-vault, draft, propose, and own-note capabilities remain
-subject to the existing explicit permission model.
-
-### Desktop
-
-The browser database client uses only the worker transport. Desktop-specific
-types, health route, Apple model probe, MCP installer, deep-link behavior, and
-packaging code are excluded. Responsive uses of the word “desktop” remain; they
-refer to viewport size, not Electron.
-
-## Build assertions
-
-The local gate must fail if its source or output contains:
-
-- `@supabase/supabase-js`
-- `NEXT_PUBLIC_SUPABASE_`
-- hosted AI endpoint hostnames
-- `mindestro://auth`
-- `window.mindnoteDesktop`
-- imports of excluded modules
-
-These assertions supplement functional tests. They prove that hidden network
-features did not remain in shipped chunks.
-
+Keep identity, payment, synchronization, native wrappers, hosted inference, external automation, telemetry and remote update checks out of the application and its dependency graph. Review actual emitted files, service worker entries and browser requests. A hidden menu item cannot establish that a service has been removed. See the [audit](AUDIT_MANIFEST.md) and [checks](PUBLIC_TEST_MATRIX.md).
