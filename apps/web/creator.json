@@ -1,0 +1,14 @@
+{
+  "byline": {
+    "en": "App by Worachet Deeyai",
+    "ja": "開発者 Worachet Deeyai",
+    "th": "พัฒนาโดย Worachet Deeyai",
+    "zh": "开发者 Worachet Deeyai",
+    "zht": "開發者 Worachet Deeyai"
+  },
+  "profiles": [
+    { "name": "LinkedIn", "href": "https://www.linkedin.com/in/wdeeyai" },
+    { "name": "X", "href": "https://x.com/worachet" },
+    { "name": "GitHub", "href": "https://github.com/worachetdee" }
+  ]
+}

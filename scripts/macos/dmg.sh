@@ -47,6 +47,7 @@ res="$contents/Resources"
 node scripts/audit.mjs
 node scripts/model.mjs --check
 mkdir -p "$contents/MacOS" "$contents/Helpers" "$res"
+install -m 644 apps/web/creator.json "$res/creator.json"
 node scripts/package.mjs web "$res/web"
 cp scripts/macos/launcher.cjs "$res/web/"
 model=SmolLM2-135M-Instruct-Q4_K_M.gguf

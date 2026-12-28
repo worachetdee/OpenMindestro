@@ -83,7 +83,8 @@ export const SETTINGS_PAGES = [
       zh: "帮助与关于",
       zht: "說明與關於",
     },
-    terms: "tour tutorial offline privacy storage version",
+    terms:
+      "tour tutorial offline privacy storage version creator credits Worachet Deeyai LinkedIn GitHub",
   },
 ] as const satisfies readonly { id: string; icon: PixelIconName; label: Msg; terms: string }[];
 export type Topic = (typeof SETTINGS_PAGES)[number]["id"];

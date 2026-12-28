@@ -4,7 +4,9 @@
 
 Use the [GitHub release](https://github.com/worachetdee/OpenMindestro/releases/latest) on an Apple silicon or Intel Mac running macOS 13 or later. Open the DMG, drag **OpenMindestro** to **Applications**, then eject the image. Open the copy in Applications.
 
-The star in the menu bar opens the workspace in your default browser, copies its address or quits the local server. Closing a tab leaves the server running. Quitting the server leaves browser storage in place. To update, first [back up your workspace](../BACKUPS.md), let edits finish saving, quit the launcher and replace it in Applications.
+The star in the menu bar opens the workspace in your default browser, copies its address or quits the local server. **App by Worachet Deeyai** lists LinkedIn, X and GitHub. The same links appear in **Settings → Help & about** in the web app.
+
+Closing a tab leaves the server running. Quitting the server leaves browser storage in place. To update, first [back up your workspace](../BACKUPS.md), let edits finish saving, quit the launcher and replace it in Applications.
 
 If the workspace looks empty, check the browser profile and use [the original address](http://127.0.0.1:47183). If port 47183 is busy, quit the previous launcher or stop your own terminal server with Ctrl+C. The launcher never stops another process or picks a different port.
 

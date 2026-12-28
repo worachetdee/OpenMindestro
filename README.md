@@ -1,5 +1,7 @@
 # OpenMindestro
 
+App by **Worachet Deeyai** · [LinkedIn](https://www.linkedin.com/in/wdeeyai) · [X](https://x.com/worachet) · [GitHub](https://github.com/worachetdee)
+
 Write Markdown, connect notes and plan your day in a browser on your own device. Your work lives in the browser profile you choose. No sign-in, subscription, external service or model is required.
 
 **[Download for Mac](https://github.com/worachetdee/OpenMindestro/releases/download/v0.1.0/OpenMindestro-0.1.0-macOS-universal.dmg)** · [Release notes and checksum](https://github.com/worachetdee/OpenMindestro/releases/tag/v0.1.0) · [Build from source](#run-from-source) · [Local AI](#local-ai-without-a-key) · [API keys](#use-your-own-api-key) · [Backups](#back-up-your-workspace)

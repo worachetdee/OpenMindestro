@@ -10,6 +10,16 @@ import { inferenceFiles } from "../apps/web/scripts/local-inference.mjs";
 
 const read = (file) => fs.readFileSync(checkedFile(file), "utf8");
 const source = new Set(sourceFiles());
+// Profile links are user-initiated navigations. Never add them to the network allowlist.
+const creator = JSON.parse(read("apps/web/creator.json"));
+assert.deepEqual(Object.keys(creator).sort(), ["byline", "profiles"]);
+assert.deepEqual(Object.keys(creator.byline).sort(), ["en", "ja", "th", "zh", "zht"]);
+for (const label of Object.values(creator.byline)) assert.match(label, /^[^:/]+ Worachet Deeyai$/u);
+assert.deepEqual(creator.profiles, [
+  { name: "LinkedIn", href: "https://www.linkedin.com/in/wdeeyai" },
+  { name: "X", href: "https://x.com/worachet" },
+  { name: "GitHub", href: "https://github.com/worachetdee" },
+]);
 const browser = buildFiles();
 const { version, files, routes, hashes } = manifest();
 const allowedRoutes = [

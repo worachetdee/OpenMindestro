@@ -16,6 +16,7 @@ import { useOfflineStatus } from "@/lib/offline/status";
 import { setting, SETTINGS_PAGES, shortcuts, type Topic } from "@/lib/settings-registry";
 import { APP_IDS, setActiveApp, useActiveApps } from "@/lib/apps";
 import { HIGHLIGHT } from "@/lib/ui";
+import creator from "@/creator.json";
 import { SETTINGS } from "@/locales/settings";
 import { LOCAL } from "@/locales/local";
 import { NAV } from "@/locales/chrome";
@@ -33,6 +34,7 @@ import { ModelSettings } from "./ModelSettings";
 import { DataSettings } from "./DataSettings";
 import { SettingsGroup as Group } from "./SettingsGroup";
 import { Button } from "../ui/Button";
+import { buttonClass } from "../ui/buttonStyles";
 import { Switch } from "../ui/Switch";
 import { PixelIcon } from "../PixelIcon";
 import { AVATAR_FORMS, AVATAR_KEY, AvatarNode, readAvatarForm } from "../AvatarNode";
@@ -161,10 +163,29 @@ function Commands() {
 }
 function About() {
   const t = useT(LOCAL);
+  const lang = useLang();
   const { version, waiting } = useOfflineStatus();
   return (
     <>
       <Group title="OpenMindestro">
+        <div data-creator className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <p>{tr(creator.byline, lang)}</p>
+          <div className="flex flex-wrap items-center gap-1">
+            {creator.profiles.map(({ name, href }) => (
+              <a
+                key={name}
+                className={buttonClass({ size: "small", variant: "quiet" })}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                referrerPolicy="no-referrer"
+              >
+                {name}
+                <PixelIcon name="externalLink" size={12} />
+              </a>
+            ))}
+          </div>
+        </div>
         <p>{t("where")}</p>
         <p className="text-xs text-ink-2">
           {t("profileAddress", { address: "http://127.0.0.1:47183" })}

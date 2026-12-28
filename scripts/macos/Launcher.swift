@@ -72,6 +72,20 @@ private func text(_ en: String, _ ja: String, _ th: String, _ zh: String, _ zht:
     }
 }
 
+// The signed launcher and the web app share one set of profile links.
+private struct Creator: Decodable {
+    struct Byline: Decodable {
+        let en, ja, th, zh, zht: String
+        var title: String { text(en, ja, th, zh, zht) }
+    }
+    struct Profile: Decodable {
+        let name: String
+        let href: URL
+    }
+    let byline: Byline
+    let profiles: [Profile]
+}
+
 private final class Launcher: NSObject, NSApplicationDelegate {
     private let server = Server()
     private var status: NSStatusItem?
@@ -117,10 +131,31 @@ private final class Launcher: NSObject, NSApplicationDelegate {
         menu.addItem(withTitle: text("Copy Address", "アドレスをコピー", "คัดลอกที่อยู่",
                                      "复制地址", "複製網址"),
                      action: #selector(copyAddress), keyEquivalent: "c").target = self
+        addCredit(to: menu)
         menu.addItem(.separator())
         menu.addItem(withTitle: quitTitle, action: #selector(quit), keyEquivalent: "q").target = self
         item.menu = menu
         openWorkspace()
+    }
+
+    private func addCredit(to menu: NSMenu) {
+        guard let file = Bundle.main.url(forResource: "creator", withExtension: "json"),
+              let data = try? Data(contentsOf: file),
+              let creator = try? JSONDecoder().decode(Creator.self, from: data) else { return }
+        let links = NSMenu()
+        for profile in creator.profiles where profile.href.scheme == "https" {
+            let item = links.addItem(withTitle: profile.name, action: #selector(openProfile(_:)),
+                                     keyEquivalent: "")
+            item.target = self
+            item.representedObject = profile.href
+        }
+        menu.addItem(.separator())
+        menu.addItem(withTitle: creator.byline.title, action: nil, keyEquivalent: "").submenu = links
+    }
+
+    @objc private func openProfile(_ sender: NSMenuItem) {
+        guard let url = sender.representedObject as? URL else { return }
+        NSWorkspace.shared.open(url)
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {

@@ -53,6 +53,20 @@ export async function preferences(p) {
     assert.equal(new URL(p.url()).pathname, "/" + route);
   }
   await settings(p, "help");
+  const creator = $(p, "creator");
+  assert.equal(await creator.locator("p").textContent(), "App by Worachet Deeyai");
+  const links = creator.getByRole("link");
+  assert.deepEqual(await links.allTextContents(), ["LinkedIn", "X", "GitHub"]);
+  assert.deepEqual(await links.evaluateAll((items) => items.map((a) => a.href)), [
+    "https://www.linkedin.com/in/wdeeyai",
+    "https://x.com/worachet",
+    "https://github.com/worachetdee",
+  ]);
+  for (const link of await links.all()) {
+    assert.equal(await link.getAttribute("target"), "_blank");
+    assert.equal(await link.getAttribute("rel"), "noopener noreferrer");
+    assert.equal(await link.getAttribute("referrerpolicy"), "no-referrer");
+  }
   await p.waitForFunction(() =>
     /^Offline build [0-9a-f]{20}$/.test(document.querySelector("[data-build-id]")?.textContent ?? ""),
   );
@@ -61,7 +75,7 @@ export async function preferences(p) {
   await $(p, "search-overlay").waitFor();
   await p.keyboard.press("Escape");
   console.log(
-    "PASS local name, avatar, Settings search, shortcut switch, hidden views, active offline build",
+    "PASS local name, avatar, Settings search, shortcut switch, hidden views, creator links, offline build",
   );
 }
 

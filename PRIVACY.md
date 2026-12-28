@@ -13,6 +13,8 @@ The editor autosaves. Wait for **Saved** before leaving. If a save is interrupte
 
 ## What leaves the tab
 
+The creator links in **Settings → Help & about** and the Mac menu open LinkedIn, X or GitHub in your browser when you choose a profile. The app loads no content from these sites and sends no workspace data to them.
+
 The optional Mac launcher starts one copy of the same local server and opens the workspace in your default browser. It does not import a browser profile or store your notes. The server stays open when you close a tab. **Quit OpenMindestro** in the menu bar stops it. **Copy Address** copies only the fixed loopback address. Replacing or removing the launcher leaves the browser's site data in place.
 
 The server listens on IPv4 loopback only. It serves static files, the read-only build checks `/api/health` and `/api/offline`, and an optional verified starter file at `/local-ai/starter.gguf`. With local models or workspace tools, the app keeps prompts and note contents in the browser. The optional personal API key feature uses the separate request described below. Like any local web server it can see request paths, including the opaque note ID when you open a direct link. The server keeps no request log. It has no workspace database.

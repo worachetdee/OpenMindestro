@@ -13,6 +13,10 @@ const base = path.join(app, "Contents");
 const binary = path.join(base, "MacOS/OpenMindestro");
 const helper = path.join(base, "Helpers/server");
 const web = path.join(base, "Resources/web");
+assert.equal(
+  digest(path.join(base, "Resources/creator.json")),
+  digest(checkedFile("apps/web/creator.json")),
+);
 const run = (cmd, ...args) => execFileSync(cmd, args, { encoding: "utf8", stdio: "pipe" });
 const meta = JSON.parse(
   run("plutil", "-convert", "json", "-o", "-", path.join(base, "Info.plist")),
@@ -51,6 +55,7 @@ const other = new Set([
   "Helpers/server",
   "_CodeSignature/CodeResources",
   "Resources/OpenMindestro.icns",
+  "Resources/creator.json",
   "Resources/StatusTemplate.png",
   "Resources/StatusTemplate@2x.png",
 ]);
@@ -72,7 +77,7 @@ for (const name of fs.readdirSync(base, { recursive: true })) {
 assert.equal(expected.size, 0, "Missing web files");
 assert.equal(other.size, 0, "Missing launcher files");
 console.log(
-  "PASS universal launcher and runtime, signature, exact web inventory, model and licenses",
+  "PASS universal launcher and runtime, signature, creator credit, exact web inventory, model and licenses",
 );
 
 if (flag === "--serve") {

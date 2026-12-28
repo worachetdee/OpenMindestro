@@ -67,6 +67,7 @@ export function sourceFiles() {
     ...projectDocs,
     ...[
       "package.json",
+      "creator.json",
       "tsconfig.json",
       "next.config.mjs",
       "postcss.config.mjs",
