@@ -15,6 +15,7 @@ import { useDuoPosture } from "@/lib/duo";
 import { CorpusPane } from "@/components/CorpusPane";
 import { TabPage } from "@/components/TabPage";
 import { TabSearchControl } from "@/components/TabSearchControl";
+import { POPUP_GAP } from "@/lib/popupgeometry";
 import { Popout } from "@/components/ui/Popout";
 import { SortPopout } from "@/components/ui/SortPopout";
 import { TabControlGroup } from "@/components/ui/TabControlGroup";
@@ -811,7 +812,7 @@ export function NotesView() {
                           const r = event.currentTarget.getBoundingClientRect();
                           setDeckMenu({
                             x: Math.round(r.left),
-                            y: Math.round(r.bottom + 4),
+                            y: Math.round(r.bottom + POPUP_GAP),
                             folder: deck.folder,
                             count: deck.members.length,
                           });
@@ -937,7 +938,7 @@ export function NotesView() {
                           const r = event.currentTarget.getBoundingClientRect();
                           setMenu({
                             x: Math.round(r.left),
-                            y: Math.round(r.bottom + 4),
+                            y: Math.round(r.bottom + POPUP_GAP),
                             note,
                           });
                         }}
@@ -987,8 +988,7 @@ export function NotesView() {
       )}
       {folderPick && (
         <FolderPicker
-          x={folderPick.x}
-          y={folderPick.y}
+          anchor={{ left: folderPick.x, right: folderPick.x, bottom: folderPick.y }}
           noteId={folderPick.note.id}
           currentFolder={folderPick.note.folder}
           onClose={() => setFolderPick(null)}

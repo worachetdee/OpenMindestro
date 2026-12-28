@@ -255,7 +255,7 @@ export function ContextMenu({
       tabIndex={-1}
       data-context-menu
       onContextMenu={(event) => event.preventDefault()}
-      className="motion-pop fixed z-panel flex min-w-40 flex-col gap-0.5 overflow-x-hidden overflow-y-auto overscroll-contain rounded-corner border border-line-strong bg-surface p-1 text-xs leading-4 outline-none"
+      className={`${MENU.group} motion-pop fixed z-panel min-w-40 overflow-x-hidden overflow-y-auto overscroll-contain rounded-corner border border-line-strong bg-surface text-xs leading-4 outline-none`}
       style={
         pos
           ? { left: pos.left, top: pos.top, zIndex: level }

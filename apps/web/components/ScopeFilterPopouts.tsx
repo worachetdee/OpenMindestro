@@ -51,7 +51,7 @@ export function ScopePopout({
       onClose={onClose}
       hook={tasks ? { "data-tasks-scope-panel": "" } : { "data-focus-panel": "" }}
     >
-      <div className="max-h-[60vh] overflow-y-auto p-1">
+      <div className={`${MENU.group} max-h-[60vh] overflow-y-auto [&>*]:shrink-0`}>
         <div className="flex h-8 items-center gap-1.5 px-2 text-ink-2">
           <PixelIcon name="search" size={12} />
           <input

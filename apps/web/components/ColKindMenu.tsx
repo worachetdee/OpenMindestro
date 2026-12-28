@@ -82,7 +82,7 @@ export function ColKindMenu({ editor }: { editor: Editor | null }) {
   };
   return (
     <Popout
-      anchor={{ left: ask.x, right: ask.x, bottom: ask.y - 8 }}
+      anchor={{ left: ask.x, right: ask.x, bottom: ask.y }}
       align="left"
       width="w-52"
       onClose={() => setAsk(null)}
@@ -90,7 +90,7 @@ export function ColKindMenu({ editor }: { editor: Editor | null }) {
     >
       <p className="px-3 py-2 text-2xs uppercase tracking-[0.08em] text-ink-2">{te("colKind")}</p>
       <div className={MENU.panelSeparator} />
-      <div className="p-1">
+      <div className={MENU.group}>
         {KIND_KEYS.map(({ kind, key }) => (
           <button
             key={kind}

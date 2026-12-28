@@ -442,7 +442,7 @@ function colTag(kind: string | null, tablePos: number, col: number, columns: num
     const seat = box.getBoundingClientRect();
     window.dispatchEvent(
       new CustomEvent(EV.colKind, {
-        detail: { tablePos, col, columns, x: seat.left, y: seat.bottom + 4 },
+        detail: { tablePos, col, columns, x: seat.left, y: seat.bottom },
       }),
     );
   });

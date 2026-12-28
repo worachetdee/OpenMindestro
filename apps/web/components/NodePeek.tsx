@@ -317,7 +317,7 @@ export function NodePeek({
           {onExpand && (
             <>
               <div className={MENU.panelSeparator} />
-              <div className="p-1">
+              <div className={MENU.group}>
                 <button
                   type="button"
                   data-peek-expand

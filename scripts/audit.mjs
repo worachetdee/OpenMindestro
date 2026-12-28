@@ -82,6 +82,14 @@ function inspect(file, text, { generated = false } = {}) {
     "Removed UI text",
   );
   reject(file, text, network, "Unexpected external communication");
+  if (file !== "apps/web/components/ui/FormField.tsx") {
+    reject(
+      file,
+      text,
+      /<(?:select|datalist)\b|\bcreateElement\(\s*["'](?:select|datalist)["']/,
+      "Use SelectControl or SuggestionField from ui/FormField",
+    );
+  }
   if (file === providerClient || file === providerHandler) {
     assert.equal((text.match(/\bfetch\s*\(/g) ?? []).length, 1);
     assert.ok(text.includes('redirect: "error"') && text.includes('credentials: "omit"'));

@@ -19,6 +19,7 @@ import {
 import { AI } from "@/locales/inference";
 import { KEYS } from "@/locales/providers";
 import { Button } from "../ui/Button";
+import { FORM_CONTROL, SelectControl } from "../ui/FormField";
 import { SettingsGroup as Group } from "./SettingsGroup";
 
 export function ApiProviderSettings() {
@@ -191,7 +192,7 @@ function ProviderForm({ provider }: { provider: Provider }) {
           id="om-key"
           ref={field}
           data-api-key
-          className="om-input"
+          className={FORM_CONTROL}
           type="password"
           autoComplete="off"
           autoCapitalize="none"
@@ -226,10 +227,10 @@ function ProviderForm({ provider }: { provider: Provider }) {
             {k("refresh")}
           </Button>
         </div>
-        <select
+        <SelectControl
           id="om-model"
           data-api-model
-          className="om-input"
+          title={custom ? k("custom") : model}
           value={custom ? "" : model}
           disabled={!!busy}
           onChange={(event) => {
@@ -244,11 +245,11 @@ function ProviderForm({ provider }: { provider: Provider }) {
             </option>
           ))}
           <option value="">{k("custom")}</option>
-        </select>
+        </SelectControl>
         {custom && (
           <input
             data-api-custom
-            className="om-input"
+            className={FORM_CONTROL}
             aria-label={k("modelId")}
             placeholder={k("modelId")}
             autoComplete="off"

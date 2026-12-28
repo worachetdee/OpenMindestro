@@ -13,7 +13,7 @@ import { createLocalNote } from "@/lib/local-write";
 import { downloadNote } from "@/lib/vault";
 import { TEMPLATES_FOLDER } from "@/lib/templates";
 import { useT } from "@/lib/i18n";
-import { BTN } from "@/lib/ui";
+import { BTN, MENU } from "@/lib/ui";
 import { EDITOR } from "@/locales/editor";
 import { LOCAL } from "@/locales/local";
 import { TemplateGallery } from "./TemplateGallery";
@@ -245,11 +245,11 @@ export function NoteFiles({
       {state && state !== "save" && (
         <Popout anchor={state.anchor} onClose={close} hook={{ "data-editor-popout": state.kind }}>
           {downloadOpen ? (
-            <div className="p-1">{download}</div>
+            <div className={MENU.group}>{download}</div>
           ) : (
             <>
               {compact && (
-                <div className="border-b border-line p-1">
+                <div className={MENU.group}>
                   <button type="button" data-print-open className={BTN.actionRow} onClick={print}>
                     {t("printRow")}
                   </button>
@@ -259,7 +259,8 @@ export function NoteFiles({
                   </button>
                 </div>
               )}
-              <div className="p-1">
+              {compact && <div className={MENU.panelSeparator} />}
+              <div className={MENU.group}>
                 <button
                   type="button"
                   className={BTN.actionRow}
@@ -270,7 +271,8 @@ export function NoteFiles({
                   {t("saveTemplate")}
                 </button>
               </div>
-              <div className="border-t border-line p-1">
+              <div className={MENU.panelSeparator} />
+              <div className={MENU.group}>
                 <button
                   type="button"
                   data-note-trash

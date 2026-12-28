@@ -22,15 +22,8 @@ export function NoteBelt({ note }: { note: CorpusNote }) {
   const { setType } = useCorpus();
   const isTask = note.kind === "task";
   const currentType: WorkType = note.is_goal === 1 ? "goal" : isTask ? "task" : "note";
-  const [pickAt, setPickAt] = useState<{
-    x: number;
-    y: number;
-  } | null>(null);
-  const [typeAt, setTypeAt] = useState<{
-    left: number;
-    right: number;
-    bottom: number;
-  } | null>(null);
+  const [pickAt, setPickAt] = useState<HTMLButtonElement | null>(null);
+  const [typeAt, setTypeAt] = useState<DOMRect | null>(null);
   const typeLabel = (type: WorkType) =>
     te(type === "note" ? "typeNote" : type === "task" ? "typeTask" : "typeGoal");
   const typeFace = (type: WorkType) => (
@@ -55,7 +48,7 @@ export function NoteBelt({ note }: { note: CorpusNote }) {
           open={Boolean(typeAt)}
           onClick={(event) => {
             const r = event.currentTarget.getBoundingClientRect();
-            setTypeAt(typeAt ? null : { left: r.left, right: r.right, bottom: r.bottom });
+            setTypeAt(typeAt ? null : r);
           }}
         >
           {typeFace(currentType)}
@@ -90,8 +83,7 @@ export function NoteBelt({ note }: { note: CorpusNote }) {
           title={te("folderRow")}
           open={Boolean(pickAt)}
           onClick={(event) => {
-            const r = event.currentTarget.getBoundingClientRect();
-            setPickAt(pickAt ? null : { x: Math.round(r.left), y: Math.round(r.bottom + 8) });
+            setPickAt(pickAt ? null : event.currentTarget);
           }}
         >
           <span className="max-w-40 truncate">{note.folder || te("noFolder")}</span>
@@ -99,8 +91,7 @@ export function NoteBelt({ note }: { note: CorpusNote }) {
       </BeltField>
       {pickAt && (
         <FolderPicker
-          x={pickAt.x}
-          y={pickAt.y}
+          anchor={pickAt}
           noteId={note.id}
           currentFolder={note.folder}
           onClose={() => setPickAt(null)}

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { checkSelect } from "./controls.mjs";
 import { $, backup, unpack, rows, closeSettings, restore } from "./files.mjs";
 
 export async function providerGuards(base) {
@@ -108,6 +109,7 @@ export async function providerUI(p, calls, browser) {
   assert.equal(await key.getAttribute("autocomplete"), "off");
   assert.ok(await button("api-use").isDisabled());
   assert.equal(await p.locator("[data-api-provider]").count(), 4);
+  await checkSelect(button("api-model"));
   await key.fill("invalid words");
   await click("api-use");
   await wait('api-error="badKey"');

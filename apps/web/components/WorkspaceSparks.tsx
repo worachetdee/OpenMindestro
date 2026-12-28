@@ -7,6 +7,7 @@ import { blankNote, insertStatements } from "@/lib/local-write";
 import type { Connection, ReviewPlan } from "@/lib/organization/plan";
 import { snippet } from "@/lib/text";
 import { Button } from "./ui/Button";
+import { SelectControl } from "./ui/FormField";
 import { PixelIcon } from "./PixelIcon";
 import { useT } from "@/lib/i18n";
 import { LOCAL } from "@/locales/local";
@@ -69,15 +70,17 @@ export function WorkspaceSparks({
       sessionStorage.setItem(key, JSON.stringify(next));
     } catch {}
   };
+  const sourceLabel = (n: (typeof available)[number]) =>
+    (n.title || snippet(n.content_md, 48) || l("untitled")) + (n.folder ? " · " + n.folder : "");
   function source(which: "first" | "second") {
     const note = which === "first" ? first : second;
     return (
-      <div className="min-w-0 flex-1 rounded-corner border border-line bg-bg p-3">
-        <select
+      <div className="min-w-0 flex-1 space-y-2 rounded-corner border border-line bg-bg p-3">
+        <SelectControl
           data-spark-source={which}
+          title={note && sourceLabel(note)}
           aria-label={which === "first" ? l("firstSource") : l("secondSource")}
           disabled={busy}
-          className="mb-2 w-full truncate bg-bg py-1 text-sm font-medium text-ink"
           value={note?.id ?? ""}
           onChange={(e) => change({ [which]: e.target.value })}
         >
@@ -88,11 +91,10 @@ export function WorkspaceSparks({
               disabled={n.id === (which === "first" ? second?.id : first?.id)}
               value={n.id}
             >
-              {n.title || snippet(n.content_md, 48) || l("untitled")}
-              {n.folder ? " · " + n.folder : ""}
+              {sourceLabel(n)}
             </option>
           ))}
-        </select>
+        </SelectControl>
         <p
           data-spark-excerpt
           className="max-h-36 overflow-y-auto overscroll-contain text-sm leading-relaxed whitespace-pre-wrap text-ink-2 [overflow-wrap:anywhere]"

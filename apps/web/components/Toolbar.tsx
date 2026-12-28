@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Popout } from "./ui/Popout";
+import { BTN, HIGHLIGHT, MENU } from "@/lib/ui";
 import { PixelIcon } from "@/components/PixelIcon";
 import type { Editor } from "@tiptap/react";
 import { tr, useLang } from "@/lib/i18n";
@@ -191,7 +193,18 @@ export function Toolbar({
 }) {
   const lang = useLang();
   const tip = (title: string) => tr(TOOL_TIPS[title] ?? { en: title }, lang);
-  const [typeOpen, setTypeOpen] = useState(false);
+  const [menu, setMenu] = useState<{
+    kind: "type" | "size";
+    trigger: HTMLButtonElement;
+    keyboard: boolean;
+  } | null>(null);
+  const typeOpen = menu?.kind === "type";
+  const sizeOpen = menu?.kind === "size";
+  const closeMenu = () => setMenu(null);
+  const escapeMenu = () => {
+    menu?.trigger.focus({ preventScroll: true });
+    closeMenu();
+  };
   const [editorSize, setEditorSize] = useState<"s" | "m" | "l">("m");
   useEffect(() => {
     try {
@@ -208,87 +221,19 @@ export function Toolbar({
     if (size === "m") delete document.documentElement.dataset.editorSize;
     else document.documentElement.dataset.editorSize = size;
   };
-  const typeMenuRef = useRef<HTMLDivElement | null>(null);
   const imageInputRef = useRef<HTMLInputElement | null>(null);
-  const [typeShift, setTypeShift] = useState(0);
-  useLayoutEffect(() => {
-    if (!typeOpen) {
-      setTypeShift(0);
-      return;
-    }
-    const el = typeMenuRef.current;
-    if (!el) return;
-    const box = el.getBoundingClientRect();
-    const over = box.right - (window.innerWidth - 8);
-    const under = 8 - box.left;
-    if (over > 0) setTypeShift(-over);
-    else if (under > 0) setTypeShift(under);
-  }, [typeOpen]);
   const [typeThemeState, setTypeTheme] = useState<TypeTheme>(() => typeThemeProp ?? "simplicity");
   const typeTheme = typeThemeInherited ? typeThemeState : (typeThemeProp ?? typeThemeState);
   const pickTheme = (theme: TypeTheme | null) => {
     if (onTypeTheme) onTypeTheme(theme);
     else if (theme) applyTypeTheme(theme);
   };
-  const typeRef = useRef<HTMLSpanElement | null>(null);
   useEffect(() => {
     setTypeTheme(readTypeTheme());
     const sync = () => setTypeTheme(readTypeTheme());
     window.addEventListener(EV.typeTheme, sync);
     return () => window.removeEventListener(EV.typeTheme, sync);
   }, []);
-  useEffect(() => {
-    if (!typeOpen) return;
-    const away = (event: MouseEvent) => {
-      if (!typeRef.current?.contains(event.target as Node)) setTypeOpen(false);
-    };
-    const escape = (event: KeyboardEvent) => {
-      if (
-        event.key !== "Escape" ||
-        event.defaultPrevented ||
-        event.isComposing ||
-        event.keyCode === 229 ||
-        topOverlay()
-      )
-        return;
-      setTypeOpen(false);
-      typeRef.current?.querySelector("button")?.focus({ preventScroll: true });
-      event.preventDefault();
-    };
-    window.addEventListener("mousedown", away);
-    window.addEventListener("keydown", escape);
-    return () => {
-      window.removeEventListener("mousedown", away);
-      window.removeEventListener("keydown", escape);
-    };
-  }, [typeOpen]);
-  const [sizeOpen, setSizeOpen] = useState(false);
-  const sizeRef = useRef<HTMLSpanElement | null>(null);
-  useEffect(() => {
-    if (!sizeOpen) return;
-    const away = (event: MouseEvent) => {
-      if (!sizeRef.current?.contains(event.target as Node)) setSizeOpen(false);
-    };
-    const escape = (event: KeyboardEvent) => {
-      if (
-        event.key !== "Escape" ||
-        event.defaultPrevented ||
-        event.isComposing ||
-        event.keyCode === 229 ||
-        topOverlay()
-      )
-        return;
-      setSizeOpen(false);
-      sizeRef.current?.querySelector("button")?.focus({ preventScroll: true });
-      event.preventDefault();
-    };
-    window.addEventListener("mousedown", away);
-    window.addEventListener("keydown", escape);
-    return () => {
-      window.removeEventListener("mousedown", away);
-      window.removeEventListener("keydown", escape);
-    };
-  }, [sizeOpen]);
   const typeName: Record<TypeTheme, string> = {
     simplicity: tr(SETTINGS.typeSimplicity!, lang),
     novelist: tr(SETTINGS.typeNovelist!, lang),
@@ -527,11 +472,7 @@ export function Toolbar({
           expanded ? "absolute inset-x-0 top-0 z-scrim border-b border-line bg-bg" : "h-full"
         }`}
       >
-        <span
-          ref={typeRef}
-          className="relative"
-          style={narrow && !expanded ? { display: "none" } : undefined}
-        >
+        <span className="relative" style={narrow && !expanded ? { display: "none" } : undefined}>
           <button
             type="button"
             data-tool="type"
@@ -539,9 +480,9 @@ export function Toolbar({
             aria-label={tip("Type")}
             aria-expanded={typeOpen}
             onMouseDown={(e) => e.preventDefault()}
-            onClick={() => {
-              setTypeOpen((v) => !v);
-            }}
+            onClick={(event) =>
+              setMenu({ kind: "type", trigger: event.currentTarget, keyboard: !event.detail })
+            }
             className={`flex h-8 items-center gap-1 px-2 text-sm ${
               typeOpen ? "bg-spot text-ink" : "text-ink-2 hover:bg-spot hover:text-ink"
             }`}
@@ -555,15 +496,15 @@ export function Toolbar({
           </button>
 
           {typeOpen && (
-            <div
-              ref={typeMenuRef}
-              style={{ transform: `translateX(${typeShift}px)` }}
-              className="absolute left-0 top-full z-float mt-1 min-w-56"
+            <Popout
+              anchor={menu.trigger}
+              align="left"
+              onClose={closeMenu}
+              onEscape={escapeMenu}
+              focusChoices={menu.keyboard}
+              hook={{ "data-editor-popout": "type", "data-type-menu": "" }}
             >
-              <div
-                data-type-menu
-                className="motion-pop flex flex-col gap-0.5 rounded-corner border border-line-strong bg-surface p-1"
-              >
+              <div className={MENU.group}>
                 {TYPE_THEMES.map((opt) => {
                   const isDefault = opt === typeThemeState;
                   const selected = typeThemeInherited ? isDefault : typeTheme === opt;
@@ -576,12 +517,12 @@ export function Toolbar({
                       onMouseDown={(e) => e.preventDefault()}
                       onClick={() => {
                         pickTheme(onTypeTheme && isDefault ? null : opt);
-                        setTypeOpen(false);
+                        closeMenu();
                       }}
-                      className={`block w-full rounded-corner-sm px-2.5 py-1.5 text-left ${selected ? "bg-spot" : "hover:bg-spot"}`}
+                      className={`${BTN.actionRow} ${HIGHLIGHT.row(selected)}`}
                     >
                       <span className="flex items-center gap-1.5">
-                        <span className="block text-sm" style={typeThemeFace(opt)}>
+                        <span className="block" style={typeThemeFace(opt)}>
                           {typeName[opt]}
                         </span>
                         {isDefault && (
@@ -604,15 +545,11 @@ export function Toolbar({
                   );
                 })}
               </div>
-            </div>
+            </Popout>
           )}
         </span>
 
-        <span
-          ref={sizeRef}
-          className="relative"
-          style={narrow && !expanded ? { display: "none" } : undefined}
-        >
+        <span className="relative" style={narrow && !expanded ? { display: "none" } : undefined}>
           <button
             type="button"
             data-tool="size"
@@ -620,9 +557,9 @@ export function Toolbar({
             aria-label={tr(SETTINGS.editorSize!, lang)}
             aria-expanded={sizeOpen}
             onMouseDown={(e) => e.preventDefault()}
-            onClick={() => {
-              setSizeOpen((v) => !v);
-            }}
+            onClick={(event) =>
+              setMenu({ kind: "size", trigger: event.currentTarget, keyboard: !event.detail })
+            }
             className={`flex h-8 items-center gap-1 px-2 ${
               sizeOpen ? "bg-spot text-ink" : "text-ink-2 hover:bg-spot hover:text-ink"
             }`}
@@ -640,32 +577,36 @@ export function Toolbar({
             </span>
           </button>
           {sizeOpen && (
-            <div
-              data-size-menu
-              className="motion-pop absolute left-0 top-full z-float mt-1 flex items-center gap-1.5 rounded-corner border border-line-strong bg-surface p-1.5"
+            <Popout
+              anchor={menu.trigger}
+              align="left"
+              onClose={closeMenu}
+              onEscape={escapeMenu}
+              focusChoices={menu.keyboard}
+              hook={{ "data-editor-popout": "size", "data-size-menu": "" }}
+              width="w-auto"
             >
-              {(["s", "m", "l"] as const).map((size) => (
-                <button
-                  key={size}
-                  type="button"
-                  data-editor-size-option={size}
-                  aria-pressed={editorSize === size}
-                  onMouseDown={(e) => e.preventDefault()}
-                  onClick={() => {
-                    pickSize(size);
-                    setSizeOpen(false);
-                  }}
-                  className={`rounded-corner-sm border px-2 py-0.5 ${
-                    editorSize === size
-                      ? "border-line-strong bg-spot text-ink"
-                      : "border-line text-ink-2 hover:text-ink"
-                  }`}
-                  style={{ fontSize: size === "s" ? 11 : size === "m" ? 13 : 15 }}
-                >
-                  Aa
-                </button>
-              ))}
-            </div>
+              <div className={`${MENU.group} flex-row!`}>
+                {(["s", "m", "l"] as const).map((size) => (
+                  <button
+                    key={size}
+                    type="button"
+                    data-editor-size-option={size}
+                    aria-pressed={editorSize === size}
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => {
+                      pickSize(size);
+                      closeMenu();
+                    }}
+                    aria-label={`${tr(SETTINGS.editorSize!, lang)} ${size.toUpperCase()}`}
+                    className={`${BTN.actionRow} ${HIGHLIGHT.row(editorSize === size)} min-w-9 text-center`}
+                    style={{ fontSize: size === "s" ? 11 : size === "m" ? 13 : 15 }}
+                  >
+                    Aa
+                  </button>
+                ))}
+              </div>
+            </Popout>
           )}
         </span>
         <span aria-hidden className="mx-1.5 h-4 w-px bg-line" />

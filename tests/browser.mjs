@@ -3,6 +3,7 @@ import { companion } from "./companion.mjs";
 import { inference } from "./inference.mjs";
 import { replacement, tryUpdate, confirmUpdate } from "./offline.mjs";
 import { thinking } from "./thinking.mjs";
+import { dropdowns } from "./controls.mjs";
 import { firstSettingsLink, preferences, languages, modelContract } from "./preferences.mjs";
 import {
   track,
@@ -307,6 +308,19 @@ try {
     await browser("ideas");
     await thinking(page, empty);
     await closeBrowser();
+    for (const backend of [chromium, webkit, firefox]) {
+      await browser("controls-" + backend.name(), {
+        engine: backend,
+        options:
+          backend === webkit
+            ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }
+            : backend === firefox
+              ? { viewport: { width: 951, height: 669 } }
+              : {},
+      });
+      await dropdowns(page, empty, backend.name());
+      await closeBrowser();
+    }
   }
   if (group("prefs")) {
     for (const topic of ["providers", "models"]) {

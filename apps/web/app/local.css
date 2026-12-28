@@ -19,7 +19,6 @@
   gap: 0.35rem;
 }
 .om-form input:not([type="checkbox"], [type="radio"]),
-.om-form select,
 .om-form textarea,
 .om-input {
   min-width: 0;

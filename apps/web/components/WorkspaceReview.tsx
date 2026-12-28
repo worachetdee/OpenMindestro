@@ -18,7 +18,7 @@ import {
 } from "@/lib/organization/plan";
 import type { ReviewState } from "@/lib/organization/useOrganization";
 import { Button } from "./ui/Button";
-import { TextField } from "./ui/FormField";
+import { SuggestionField } from "./ui/FormField";
 import { PixelIcon } from "./PixelIcon";
 import { connectionId, WorkspaceSparks } from "./WorkspaceSparks";
 type Category = "topics" | "related" | "copies" | "sparks";
@@ -74,27 +74,34 @@ function ReviewBatch({
 }
 function FolderGroup({
   topic,
+  folders,
   expanded,
   busy,
   onMove,
   onDismiss,
 }: {
   topic: Topic;
+  folders: string[];
   expanded: boolean;
   busy: boolean;
   onMove: (notes: IndexedNote[], folder: string) => void;
   onDismiss: (notes: IndexedNote[]) => void;
 }) {
   return (
-    <details className={group} data-review-topic={topic.folder} open={expanded}>
-      <summary className="cursor-pointer text-sm font-medium break-words">
-        {topic.folder} <span className="ml-1 text-ink-2">· {topic.notes.length}</span>
+    <details className={`${group} group`} data-review-topic={topic.folder} open={expanded}>
+      <summary className="flex cursor-pointer list-none items-center gap-1.5 text-sm font-medium [&::-webkit-details-marker]:hidden">
+        <span className="shrink-0 text-ink-2 group-open:rotate-90">
+          <PixelIcon name="chevronRight" size={14} />
+        </span>
+        <span className="min-w-0 break-words">{topic.folder}</span>
+        <span className="shrink-0 text-ink-2">· {topic.notes.length}</span>
       </summary>
       <ReviewBatch notes={topic.notes} busy={busy}>
         {(notes) => (
           <FolderSelection
             notes={notes}
             name={topic.folder}
+            folders={folders}
             busy={busy}
             onMove={onMove}
             onDismiss={onDismiss}
@@ -107,12 +114,14 @@ function FolderGroup({
 function FolderSelection({
   notes,
   name,
+  folders,
   busy,
   onMove,
   onDismiss,
 }: {
   notes: IndexedNote[];
   name: string;
+  folders: string[];
   busy: boolean;
   onMove: (notes: IndexedNote[], folder: string) => void;
   onDismiss: (notes: IndexedNote[]) => void;
@@ -126,15 +135,15 @@ function FolderSelection({
   return (
     <>
       <div className="mt-3 flex flex-wrap items-end gap-2">
-        <TextField
+        <SuggestionField
           className="flex-1"
           label={t("folder")}
           value={folder}
           disabled={busy}
-          list="review-folders"
+          options={folders}
           data-review-folder
           maxLength={128}
-          onChange={(e) => setFolder(e.target.value)}
+          onValue={setFolder}
           error={valid ? undefined : t("invalidFolder")}
         />
         <Button
@@ -448,30 +457,23 @@ export function WorkspaceReview({
               <p className={description}>
                 {t(tab === "topics" ? "topicHint" : tab === "related" ? "relatedHint" : "copyHint")}
               </p>
-              {tab === "topics" && (
-                <>
-                  <datalist id="review-folders">
-                    {plan.folders.map((name) => (
-                      <option key={name} value={name} />
-                    ))}
-                  </datalist>
-                  {plan.topics.slice(0, limit).map((topic, i) => (
-                    <FolderGroup
-                      key={topic.folder}
-                      topic={topic}
-                      expanded={i === 0}
-                      busy={reviewing}
-                      onDismiss={(rows) => dismiss(rows, "folder")}
-                      onMove={(rows, folder) =>
-                        void perform(async () => {
-                          setUndo(await moveReviewed(rows, folder));
-                          return t("moved", { count: rows.length, folder });
-                        })
-                      }
-                    />
-                  ))}
-                </>
-              )}
+              {tab === "topics" &&
+                plan.topics.slice(0, limit).map((topic, i) => (
+                  <FolderGroup
+                    key={topic.folder}
+                    topic={topic}
+                    folders={plan.folders}
+                    expanded={i === 0}
+                    busy={reviewing}
+                    onDismiss={(rows) => dismiss(rows, "folder")}
+                    onMove={(rows, folder) =>
+                      void perform(async () => {
+                        setUndo(await moveReviewed(rows, folder));
+                        return t("moved", { count: rows.length, folder });
+                      })
+                    }
+                  />
+                ))}
               {tab === "copies" &&
                 plan.copies.slice(0, limit).map((grouped) => (
                   <div className={group} key={grouped[0]!.digest} data-review-copy>

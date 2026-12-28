@@ -6,7 +6,7 @@ import { MobileSheet } from "./ui/MobileSheet";
 import { useRouter } from "@/lib/router";
 import { PixelIcon } from "@/components/PixelIcon";
 import { Popout } from "@/components/ui/Popout";
-import { MENU } from "@/lib/ui";
+import { BTN, MENU } from "@/lib/ui";
 import { BELL } from "@/locales/bell";
 import { useT, useLang, HTML_LANG } from "@/lib/i18n";
 import { useReminders } from "@/lib/reminders";
@@ -89,12 +89,12 @@ export function BellMenu() {
   );
   const rows = (
     <>
-      <div className={compact ? "px-1" : "max-h-[60vh] overflow-y-auto p-1"}>
+      <div className={`${MENU.group} ${compact ? "" : "max-h-[60vh] overflow-y-auto"}`}>
         {on && items.length === 0 && <p className="px-2 py-3 text-xs text-ink-2">{t("empty")}</p>}
         {!on && (
           <button
             type="button"
-            className="p-2 text-xs"
+            className={BTN.actionRow}
             onClick={() => {
               setOpenPanel(false);
               router.push("/settings/apps");
@@ -112,9 +112,9 @@ export function BellMenu() {
             .filter(Boolean)
             .join(" · ");
           return (
-            <div className="flex items-center gap-1" key={key} data-reminder={item.id}>
+            <div className="flex shrink-0 items-center gap-1" key={key} data-reminder={item.id}>
               <button
-                className="flex min-w-0 flex-1 flex-col items-start gap-1 rounded-corner-sm p-2 text-left hover:bg-spot"
+                className={`${BTN.actionRow} flex min-w-0 flex-1 flex-col items-start gap-1`}
                 type="button"
                 onClick={() => {
                   setOpenPanel(false);
@@ -125,7 +125,7 @@ export function BellMenu() {
                   }
                 }}
               >
-                <span className="max-w-full truncate text-sm">{item.title || words.untitled}</span>
+                <span className="max-w-full truncate">{item.title || words.untitled}</span>
                 <span className={when === "overdue" ? "text-xs text-flag" : "text-xs text-ink-2"}>
                   {label}
                 </span>

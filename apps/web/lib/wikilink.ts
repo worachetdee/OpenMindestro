@@ -7,6 +7,7 @@ export interface WikiSuggestState {
   to: number;
   left: number;
   top: number;
+  lineTop: number;
   closed: boolean;
 }
 export function sameSuggest(a: WikiSuggestState | null, b: WikiSuggestState | null): boolean {
@@ -18,6 +19,7 @@ export function sameSuggest(a: WikiSuggestState | null, b: WikiSuggestState | nu
     a.to === b.to &&
     a.closed === b.closed &&
     Math.round(a.left) === Math.round(b.left) &&
+    Math.round(a.lineTop) === Math.round(b.lineTop) &&
     Math.round(a.top) === Math.round(b.top)
   );
 }
@@ -152,6 +154,7 @@ export const WikiLink = Extension.create<WikiLinkOptions>({
                   to: selection.from + (close ? close[0].length : 0),
                   left: coords.left,
                   top: coords.bottom,
+                  lineTop: coords.top,
                   closed: Boolean(close),
                 },
                 force,

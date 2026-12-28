@@ -2594,7 +2594,7 @@ export function MindSpace({
                       k: ARRANGE_ZOOM[arrangeRef.current],
                     };
                   }}
-                  className={`${BTN.actionRow} flex items-center gap-2 text-xs ${on ? "text-ink" : "text-ink-2 hover:text-ink"}`}
+                  className={`${BTN.actionRow} flex items-center gap-2 ${on ? "bg-spot text-ink" : "text-ink-2 hover:text-ink"}`}
                 >
                   <span className="min-w-0 flex-1 truncate text-left">
                     {mode === "same" ? tm("paneScopeSame") : tm("focusExpanded")}
@@ -2664,7 +2664,7 @@ export function MindSpace({
           onClose={() => setArrangeOpen(false)}
           hook={{ "data-arrange-panel": "" }}
         >
-          <div className="max-h-[60vh] overflow-y-auto p-1">
+          <div className={`${MENU.group} max-h-[60vh] overflow-y-auto`}>
             {ARRANGE_OPTIONS.map((option) => {
               const on = arrange === option;
               return (
@@ -2677,7 +2677,7 @@ export function MindSpace({
                     if (!on) setArrange(option);
                     setArrangeOpen(false);
                   }}
-                  className={`${BTN.actionRow} flex items-center gap-2 text-xs ${on ? "text-ink" : "text-ink-2 hover:text-ink"}`}
+                  className={`${BTN.actionRow} flex items-center gap-2 ${on ? "bg-spot text-ink" : "text-ink-2 hover:text-ink"}`}
                 >
                   <span className="min-w-0 flex-1 truncate">{lensName(option)}</span>
                 </button>

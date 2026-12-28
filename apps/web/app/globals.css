@@ -282,6 +282,17 @@ input[type="search"]::-webkit-search-results-decoration {
   --spot: #222219;
   --dot-grid: rgba(255, 255, 255, 0.035);
 }
+
+[data-theme="dark"] [data-select-control] select {
+  color-scheme: dark;
+}
+[data-select-control] option {
+  color: var(--ink);
+  background-color: var(--surface);
+}
+[data-select-control] option:disabled {
+  color: var(--ink-2);
+}
 [data-theme="dark"][data-dim] {
   --bg: #2b2a26;
   --surface: #33322d;

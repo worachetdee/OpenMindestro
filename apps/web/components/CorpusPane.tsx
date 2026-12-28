@@ -14,6 +14,7 @@ import { togglePinnedNote, usePinnedNotes } from "@/lib/notepins";
 import { requestNotesActivity } from "@/lib/notefilters";
 import { projectRoot } from "@/lib/focus";
 import { FolderPicker } from "@/components/FolderPicker";
+import { POPUP_GAP } from "@/lib/popupgeometry";
 import { Popout } from "@/components/ui/Popout";
 import { useT } from "@/lib/i18n";
 import { CHROME } from "@/locales/chrome";
@@ -116,7 +117,7 @@ function Row({
         onClick={(event) => {
           event.stopPropagation();
           const r = event.currentTarget.getBoundingClientRect();
-          onContext(Math.round(r.left), Math.round(r.bottom + 4));
+          onContext(Math.round(r.left), Math.round(r.bottom + POPUP_GAP));
         }}
         className={`absolute right-1 ${detailed ? "top-2" : "top-1.5"} rounded-corner-sm bg-spot p-1 text-ink-2 transition-opacity duration-150 hover:text-ink motion-reduce:transition-none`}
       >
@@ -479,7 +480,9 @@ export function CorpusPane({
                     "aria-label": tn("filters"),
                   }}
                 >
-                  <div className="max-h-[min(24rem,calc(100vh-8rem))] overflow-y-auto p-1">
+                  <div
+                    className={`${MENU.group} max-h-[min(24rem,calc(100vh-8rem))] overflow-y-auto [&>*]:shrink-0`}
+                  >
                     {folders.length > 0 && (
                       <div className="flex flex-wrap items-center gap-1.5 px-1 py-1">
                         <button
@@ -677,8 +680,7 @@ export function CorpusPane({
 
       {folderPick && (
         <FolderPicker
-          x={folderPick.x}
-          y={folderPick.y}
+          anchor={{ left: folderPick.x, right: folderPick.x, bottom: folderPick.y }}
           noteId={folderPick.note.id}
           currentFolder={folderPick.note.folder}
           onClose={() => setFolderPick(null)}

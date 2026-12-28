@@ -1,11 +1,13 @@
 "use client";
-import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
+import { SuggestionList } from "@/components/ui/Popout";
+import { useId, useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Editor } from "@tiptap/react";
 import { normTitle, type CorpusNote } from "@/lib/corpus";
 import { useT } from "@/lib/i18n";
 import { WikiLink, sameSuggest, type WikiSuggestState } from "@/lib/wikilink";
 import { EDITOR } from "@/locales/editor";
 export interface SuggestRow {
+  id: string;
   label: string;
   create: boolean;
 }
@@ -23,6 +25,7 @@ export function useWikiSuggest({
   onOpenTarget: (target: string) => void;
 }) {
   const te = useT(EDITOR);
+  const listId = useId();
   const [suggest, setSuggest] = useState<WikiSuggestState | null>(null);
   const [suggestIndex, setSuggestIndex] = useState(0);
   const suggestRef = useRef<WikiSuggestState | null>(null);
@@ -38,10 +41,10 @@ export function useWikiSuggest({
     const matches = notes
       .filter((n) => n.id !== noteId && n.title && (q === "" || normTitle(n.title).includes(q)))
       .slice(0, 6)
-      .map((n) => ({ label: n.title, create: false }));
+      .map((n) => ({ id: n.id, label: n.title, create: false }));
     const exact = matches.some((m) => normTitle(m.label) === q);
     if (q && !exact && !suggest.closed) {
-      matches.push({ label: suggest.query.trim(), create: true });
+      matches.push({ id: "create", label: suggest.query.trim(), create: true });
     }
     return matches;
   }, [suggest, notes, noteId]);
@@ -78,57 +81,67 @@ export function useWikiSuggest({
       }),
     [],
   );
-  const handleSuggestKey = useCallback((event: KeyboardEvent): boolean => {
-    if (!suggestRef.current) return false;
-    const rows = rowsRef.current;
-    if (event.key === "Escape") {
-      suggestRef.current = null;
-      setSuggest(null);
-      return true;
-    }
-    if (rows.length === 0) return false;
-    if (event.key === "ArrowDown") {
-      setSuggestIndex((i) => (i + 1) % rows.length);
-      return true;
-    }
-    if (event.key === "ArrowUp") {
-      setSuggestIndex((i) => (i - 1 + rows.length) % rows.length);
-      return true;
-    }
-    if (event.key === "Enter" || event.key === "Tab") {
-      const row = rows[indexRef.current];
-      if (row) applyRef.current(row);
-      return true;
-    }
-    return false;
+  const dismiss = useCallback(() => {
+    suggestRef.current = null;
+    setSuggest(null);
   }, []);
+  const handleSuggestKey = useCallback(
+    (event: KeyboardEvent): boolean => {
+      if (!suggestRef.current) return false;
+      const rows = rowsRef.current;
+      if (event.key === "Escape") {
+        dismiss();
+        return true;
+      }
+      if (rows.length === 0) return false;
+      if (event.key === "ArrowDown") {
+        setSuggestIndex((i) => (i + 1) % rows.length);
+        return true;
+      }
+      if (event.key === "ArrowUp") {
+        setSuggestIndex((i) => (i - 1 + rows.length) % rows.length);
+        return true;
+      }
+      if (event.key === "Enter" || event.key === "Tab") {
+        const row = rows[indexRef.current];
+        if (row) applyRef.current(row);
+        return true;
+      }
+      return false;
+    },
+    [dismiss],
+  );
   const suggestOpen = useCallback(() => Boolean(suggestRef.current), []);
+  const editor = editorRef.current;
   const dropdown: ReactNode =
-    suggest && suggestRows.length > 0 ? (
-      <div
-        className="wikisuggest fixed z-panel min-w-56 overflow-hidden rounded-corner border border-line-strong bg-surface p-1"
-        style={{ left: suggest.left, top: suggest.top + 4 }}
-      >
-        {suggestRows.map((row, index) => (
-          <button
-            key={`${row.label}-${row.create}`}
-            type="button"
-            onMouseDown={(event) => {
-              event.preventDefault();
-              applySuggestion(row);
-            }}
-            className={`block w-full rounded-corner-sm px-2 py-1.5 text-left text-sm text-ink ${index === suggestIndex ? "bg-spot" : "hover:bg-spot"}`}
-          >
-            {row.create ? (
-              <span>
-                {te("createVerb")} <span className="font-medium">{row.label}</span>
-              </span>
-            ) : (
-              row.label
-            )}
-          </button>
-        ))}
-      </div>
+    suggest && suggestRows.length > 0 && editor && !editor.isDestroyed ? (
+      <SuggestionList
+        owner={editor.view.dom}
+        anchor={{
+          left: suggest.left,
+          right: suggest.left,
+          top: suggest.lineTop,
+          bottom: suggest.top,
+        }}
+        width="w-56 wikisuggest"
+        id={listId}
+        label={te("typeNote")}
+        items={suggestRows}
+        active={suggestIndex}
+        setActive={setSuggestIndex}
+        choose={applySuggestion}
+        onClose={dismiss}
+        itemKey={(row) => `${row.id}-${row.create}`}
+        render={(row) =>
+          row.create ? (
+            <span>
+              {te("createVerb")} <span className="font-medium">{row.label}</span>
+            </span>
+          ) : (
+            row.label
+          )
+        }
+      />
     ) : null;
   return { wikiExtension, handleSuggestKey, suggestOpen, dropdown };
 }

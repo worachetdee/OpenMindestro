@@ -9,7 +9,7 @@ Run `pnpm verify` after installing packages and the browser test image. [Contrib
 | `storage` and `faults` | Browser persistence, fallback storage, temporary mode, interrupted writes, rejected project moves, conflicts, recovery and isolation |
 | `imports` | Folders, attachment paths, filenames, repeat imports, invalid files and size limits |
 | `archives` | Supported legacy archives, protected backup validation, rejected input and unchanged existing data |
-| `thinking` | Local organization, Review, connections, source notes, manual Sparks, project tasks and keeping notes after removing their project |
+| `thinking` | Local organization, Review, connections, source notes, manual Sparks, project tasks and keeping notes after removing their project. Dropdown spacing, long titles, project suggestions, wiki links, editor menus and Mind search in Chromium, WebKit and Firefox |
 | `calendar` | Dates, board state across restart, overlapping events, available time and follow-up questions |
 | `layout` | Desktop navigation during scans, unread indicators, pinned columns, Calendar alignment, compact keyboard and simulated hinge clearance, themes, Thai fonts, overlays and motion |
 | `prefs` | First-use links to AI models and API keys, local profile, app visibility, shortcuts, languages, threading and a simulated browser model API |

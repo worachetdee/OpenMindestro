@@ -8,15 +8,13 @@ import {
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
-import { createPortal } from "react-dom";
+import { SuggestionList } from "./ui/Popout";
 import { PixelIcon } from "@/components/PixelIcon";
 import type { CorpusNote } from "@/lib/corpus";
 import { snippet } from "@/lib/text";
 import { useT } from "@/lib/i18n";
 import { MIND } from "@/locales/mind";
 const CAP = 5;
-const EDGE = 8;
-const GAP = 8;
 interface Row {
   id: string;
   title: string;
@@ -42,14 +40,9 @@ export function MindSpotlight({
   const tm = useT(MIND);
   const [q, setQ] = useState("");
   const [active, setActive] = useState(0);
-  const [pos, setPos] = useState<{
-    left: number;
-    top: number;
-    maxHeight: number;
-  } | null>(null);
+  const [anchor, setAnchor] = useState<Element | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const controlRef = useRef<HTMLDivElement | null>(null);
-  const panelRef = useRef<HTMLDivElement | null>(null);
   const wasOpenRef = useRef(false);
   useLayoutEffect(() => {
     const wasOpen = wasOpenRef.current;
@@ -65,7 +58,7 @@ export function MindSpotlight({
       }
     } else if (!open && wasOpen) {
       setQ("");
-      setPos(null);
+      setAnchor(null);
     }
   }, [open, initial]);
   useEffect(() => {
@@ -106,44 +99,8 @@ export function MindSpotlight({
   }, [rows.length]);
   useLayoutEffect(() => {
     if (!open) return;
-    const place = () => {
-      const control = controlRef.current?.closest("[data-space-top-controls]");
-      const panel = panelRef.current;
-      if (!(control instanceof HTMLElement) || !panel) return;
-      const anchor = control.getBoundingClientRect();
-      const rect = panel.getBoundingClientRect();
-      const left = Math.min(
-        Math.max(EDGE, anchor.left + (anchor.width - rect.width) / 2),
-        Math.max(EDGE, innerWidth - rect.width - EDGE),
-      );
-      const top = anchor.bottom + GAP;
-      setPos({
-        left,
-        top,
-        maxHeight: Math.max(96, innerHeight - top - EDGE),
-      });
-    };
-    place();
-    window.addEventListener("resize", place);
-    const observer = new ResizeObserver(place);
-    if (controlRef.current) observer.observe(controlRef.current);
-    if (panelRef.current) observer.observe(panelRef.current);
-    return () => {
-      window.removeEventListener("resize", place);
-      observer.disconnect();
-    };
-  }, [open, rows.length]);
-  useEffect(() => {
-    if (!open) return;
-    const closeOutside = (event: PointerEvent) => {
-      const target = event.target;
-      if (!(target instanceof Node)) return;
-      if (controlRef.current?.contains(target) || panelRef.current?.contains(target)) return;
-      onClose();
-    };
-    document.addEventListener("pointerdown", closeOutside, true);
-    return () => document.removeEventListener("pointerdown", closeOutside, true);
-  }, [open, onClose]);
+    setAnchor(controlRef.current?.closest("[data-space-top-controls]") ?? null);
+  }, [open]);
   const choose = (row: Row | undefined) => {
     if (!row) return;
     onPick(row.id);
@@ -166,51 +123,31 @@ export function MindSpotlight({
       choose(rows[active]);
     }
   };
-  const panel =
-    open && typeof document !== "undefined"
-      ? createPortal(
-          <div
-            ref={panelRef}
-            id="mind-spotlight-results"
-            data-mind-spotlight
-            role="dialog"
-            aria-label={tm("spotlightAria")}
-            className="motion-pop fixed z-panel flex w-[min(26rem,calc(100vw-1rem))] flex-col overflow-hidden rounded-corner border border-line-strong bg-surface"
-            style={
-              pos
-                ? { left: pos.left, top: pos.top, maxHeight: pos.maxHeight }
-                : { left: EDGE, top: EDGE, visibility: "hidden" }
-            }
-          >
-            <div className="min-h-0 flex-1 overflow-y-auto p-1">
-              {rows.length === 0 ? (
-                <p className="px-2 py-2 text-xs text-ink-2">{tm("spotlightNone")}</p>
-              ) : (
-                rows.map((row, index) => (
-                  <button
-                    key={row.id}
-                    id={`mind-spotlight-${row.id}`}
-                    type="button"
-                    data-mind-spotlight-row={row.id}
-                    onMouseDown={(event) => {
-                      event.preventDefault();
-                      choose(row);
-                    }}
-                    onMouseMove={() => setActive(index)}
-                    className={`flex w-full items-baseline gap-2 rounded-corner-sm px-2 py-1.5 text-left text-ink ${index === active ? "bg-spot" : ""}`}
-                  >
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm">{row.title}</span>
-                      {row.sub && <span className="block truncate text-2xs text-ink-2">{row.sub}</span>}
-                    </span>
-                  </button>
-                ))
-              )}
-            </div>
-          </div>,
-          document.body,
-        )
-      : null;
+  const panel = open && anchor && controlRef.current && (
+    <SuggestionList
+      owner={controlRef.current}
+      anchor={anchor}
+      align="center"
+      width="w-[min(26rem,calc(100vw-1rem))]"
+      id="mind-spotlight-results"
+      label={tm("spotlightAria")}
+      hook={{ "data-mind-spotlight": "" }}
+      itemHook={(row) => ({ "data-mind-spotlight-row": row.id })}
+      items={rows}
+      active={active}
+      setActive={setActive}
+      choose={choose}
+      onClose={onClose}
+      empty={tm("spotlightNone")}
+      itemKey={(row) => row.id}
+      render={(row) => (
+        <>
+          <span className="block truncate">{row.title}</span>
+          {row.sub && <span className="block truncate text-2xs text-ink-2">{row.sub}</span>}
+        </>
+      )}
+    />
+  );
   return (
     <>
       <div
@@ -245,6 +182,8 @@ export function MindSpotlight({
           <input
             ref={inputRef}
             type="search"
+            role="combobox"
+            aria-autocomplete="list"
             data-spotlight-open={open ? "" : undefined}
             data-mind-spotlight-input
             value={q}
@@ -255,7 +194,7 @@ export function MindSpotlight({
             aria-expanded={open}
             aria-controls={open ? "mind-spotlight-results" : undefined}
             aria-activedescendant={
-              open && rows[active] ? `mind-spotlight-${rows[active].id}` : undefined
+              open && rows[active] ? `mind-spotlight-results-${active}` : undefined
             }
             className="min-w-0 flex-1 bg-transparent text-xs text-ink outline-none placeholder:text-ink-2"
           />
