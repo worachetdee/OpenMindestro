@@ -26,3 +26,8 @@ next-env.d.ts
 .om-model-*/
 *.gguf
 *.gguf.part
+
+# Distribution outputs belong outside the source tree.
+*.dmg
+*.dmg.sha256
+*.app/

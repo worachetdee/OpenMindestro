@@ -2,11 +2,23 @@
 
 Write Markdown, connect notes and plan your day in a browser on your own device. Your work lives in the browser profile you choose. No sign-in, subscription, external service or model is required.
 
-[Start the app](#start-the-local-web-app) · [Your first notes](#your-first-notes) · [Local AI](#local-ai-without-a-key) · [API keys](#use-your-own-api-key) · [Backups](#back-up-your-workspace)
+**[Download for Mac](https://github.com/worachetdee/OpenMindestro/releases/download/v0.1.0/OpenMindestro-0.1.0-macOS-universal.dmg)** · [Release notes and checksum](https://github.com/worachetdee/OpenMindestro/releases/tag/v0.1.0) · [Build from source](#run-from-source) · [Local AI](#local-ai-without-a-key) · [API keys](#use-your-own-api-key) · [Backups](#back-up-your-workspace)
 
 ![A river of lanterns in the editor, with recent notes on the left, a checklist and links in the middle, and the Mind map on the right](screenshots/workspace.png)
 
 ## Start the local web app
+
+### On a Mac
+
+The [universal DMG](https://github.com/worachetdee/OpenMindestro/releases/download/v0.1.0/OpenMindestro-0.1.0-macOS-universal.dmg) works on Apple silicon and Intel Macs running macOS 13 or later. It’s signed with Developer ID and notarized by Apple. It includes the local server and an optional English starter model. You can start offline without installing Node.js or pnpm.
+
+1. Open the DMG, drag **OpenMindestro** to **Applications** and eject the disk image.
+2. Open **OpenMindestro** from Applications. The launcher starts the server and opens [the workspace](http://127.0.0.1:47183) in your default browser.
+3. Use the star in the menu bar to reopen the workspace, copy the address or quit the server. Closing the tab leaves the server running.
+
+**Already using OpenMindestro?** Stop your terminal server first with Ctrl+C. Open the same address in your usual browser profile to keep using your notes. If your default browser is different, use **Copy Address** in the menu bar. Never clear site data to fix an empty workspace.
+
+### Run from source
 
 Use **Node.js 22** and **pnpm 10.29.2**. If you need pnpm, run `npm install --global pnpm@10.29.2`. From a terminal on macOS or Linux, get the source and start the app.
 
@@ -28,11 +40,15 @@ node server.cjs
 
 Open **[http://127.0.0.1:47183](http://127.0.0.1:47183)** in a current browser. A regular Chromium profile with site storage enabled is recommended. Save that exact address. Press Ctrl+C in the terminal to stop the server.
 
-Leave the server running while the browser saves the offline copy. Check **Settings → Help & about** for the offline build. Once ready, that profile can reopen the app even with the server stopped. After replacing the build, start the server, load the app and let the new copy finish caching. Save your work and close all OpenMindestro tabs before reopening.
+### Offline use and updates
+
+Leave the server running while the browser saves the offline copy. Check **Settings → Help & about** for the offline build. Once ready, that profile can reopen the app even with the server stopped. To update on Mac, [back up your workspace](#back-up-your-workspace), quit from the menu bar and replace the copy in Applications with the new download. Start the server, load the app and let the new copy finish caching. Save your work and close all OpenMindestro tabs before reopening.
 
 ## Your first notes
 
 Choose **Import notes** to preview files or a folder, **Restore backup** to bring back a workspace, or **Start writing** for a blank page. You can skip the tour.
+
+Import Markdown, plain text or HTML. Write with images, tables, checklists and templates. Organize notes by project and tag, follow backlinks, or restore an earlier version from History. Choose light, dim or dark mode and switch between English, Japanese, Thai, Simplified Chinese and Traditional Chinese.
 
 In the fictional Lantern Walk project above, the plan links to `[[Route map]]` and `[[Paper tests]]`. Type `[[` to link a note of your own. Follow a link to open it, explore connections in **Mind**, or use **Review** to check suggested links and moves.
 
@@ -48,7 +64,7 @@ The last bend in the path is hard to see after dark. The paper tests show that t
 
 ### Turn the idea into a task
 
-Choose **Save Spark** to create a note linked to both sources. Change its **Type** to **Task** and set a due date. In **Tasks → Board**, use **Columns** to add a stage such as **In progress**, then drag *A map that glows* into it.
+Choose **Save Spark** to create a note linked to both sources. Change its **Type** to **Task** and set a due date. In **Tasks → Board**, use **Columns** to add a stage such as **In progress**, then drag *A map that glows* into it. Set a priority, link the task to a goal and check the date in Calendar. Reminders appear while the workspace is open.
 
 ![The Lantern Walk board in dark mode. A map that glows and the studio invoice are both in progress.](screenshots/task-board.png)
 
@@ -64,7 +80,8 @@ In the Lantern Walk example, the studio invoice is due today. Ask “Move the in
 
 For writing, summaries and questions about a specific note, choose an on-device model in [Settings → AI models](http://127.0.0.1:47183/settings/models). If first-use setup appears, choose **Start writing** to continue to the linked settings.
 
-- **Starter model from source.** Run `pnpm model` once in the source root. This optional command uses the internet to download and verify a 105 MB English model. Reopen AI models and select **Use SmolLM2**, then **Open Chat**.
+- **Mac download.** In **AI models**, choose **Use SmolLM2**, then **Open Chat**. The included 105 MB starter runs in your browser. The first selection copies it from the local server into the current profile.
+- **Starter model from source.** Run `pnpm model` once in the source root. This optional command uses the internet to download and verify the same English model. Reopen AI models and select **Use SmolLM2**, then **Open Chat**.
 - **Local file.** Choose **Choose GGUF file** and select a trusted, single-file chat model with an embedded chat template. One example is [SmolLM2 135M Instruct Q4_K_M](https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF/blob/09816acd5d99df7be770d85ea30822623dab342c/SmolLM2-135M-Instruct-Q4_K_M.gguf). Save the file on your device first. This path works with the prebuilt web folder too.
 - **Browser model.** When supported, use a model your browser manages. A browser download can require several GB and starts only when you choose it.
 

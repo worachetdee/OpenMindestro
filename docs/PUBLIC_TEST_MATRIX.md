@@ -23,6 +23,10 @@ The harness checks the loopback listener, port collision, method and host restri
 
 Run `pnpm model` once with internet access, then `pnpm test model`. The second command uses the checked starter file in isolated offline browsers. It verifies a real generated answer, replacement failure, cache contents, reload, a selected source note, Stop, agenda routing and removal. The ordinary API fixture in `prefs` checks consent and error handling separately. A successful example does not predict the quality or speed of every model.
 
+## Mac distribution
+
+Follow [Mac packaging and checks](MACOS.md) on macOS. Compare the web inventory before and after mounting the image, verify the tickets on both app and image, and test startup, shutdown, a busy port and the included model. On a separate test Mac, drag the app into Applications and confirm the menu bar controls, browser selection and launch with the network disconnected.
+
 ## Manual review
 
 Check the first blank note before entering text as well as a saved note. Compare typography, toolbar spacing, sidebar position, keyboard focus, dark overlays and reduced motion. Verify labels, action menus and the presence of a useful local path when no model is available. Use fictional data for recordings and bug reports.

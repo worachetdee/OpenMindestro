@@ -12,6 +12,7 @@ The executable source of truth for a portable package is `scripts/package.mjs`. 
 | `apps/web/scripts` | SQLite preparation, deterministic client inventory, browser-only inference adapter and offline manifest. |
 | `apps/web/fonts` and `notices` | Local WOFF2 files, SIL Open Font License texts, license inventory and runtime credits. |
 | `scripts` and `tests` | Packaging, validation, optional model setup and isolated browser journeys with synthetic workspaces. |
+| `scripts/macos` | Optional menu bar launcher, universal Node runtime packaging, disk layout and signed package validation. No private signing material or built images belong in Git. |
 | Root and `docs` | Project metadata, lockfile, license, contribution and safety policies, verification and usage guides. |
 
 ## Checks
@@ -20,8 +21,8 @@ The executable source of truth for a portable package is `scripts/package.mjs`. 
 - `node scripts/audit.mjs` checks the app source, generated browser and server intermediates, pinned registry inputs, embedded script hashes, routes, offline asset hashes, WebAssembly files and license inventory. `scripts/icons.mjs` reproduces every pixel icon from the installed public SVGs.
 - `pnpm verify` checks a second source package from a clean home with the existing package store. It compares the portable builds byte for byte and runs headless browser tests in containers with no external network.
 - `pnpm test model` runs the optional real inference checks after the starter file has been prepared. The default test run never fetches weights.
-
 - `pnpm test providers` exercises four simulated provider connections, including errors and key removal. It requires no internet access or provider account.
+- [Mac verification](MACOS.md) checks both architectures, signed resources, the exact web build, launcher, runtime permissions, optional model and included licenses. Release packaging also checks the stapled tickets and Gatekeeper assessments.
 
 ## Origins and files
 

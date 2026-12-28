@@ -2,7 +2,7 @@
 
 For user notes and recovery files see [Backups and file transfer](../BACKUPS.md). The commands here package the program itself.
 
-## Inputs
+## Portable source and web folders
 
 Use Node.js 22 and pnpm 10.29.2 from the repository root. Install from the frozen lockfile and run `pnpm verify` as described in [Contributing](../CONTRIBUTING.md). Use new output directories outside the project.
 
@@ -18,12 +18,16 @@ Both packages include the README and its screenshots of a fictional workspace. T
 
 The packager validates each source path, rejects symlink traversal and unexpected files in selected directories, checks every copied file against its original and prints an inventory hash. For the runnable package it selects the build's explicit file list. It never recursively copies the working directory or local dependencies.
 
-## Exclusions
+### Exclusions from both portable folders
 
 - Git history, local credentials, environment files, device configuration and user data
 - Model weights, provider SDKs and deployment files
 - Developer dependencies, caches, raw framework intermediates and unreviewed static paths
 - Private captures, local reports and handoff materials
+
+## Mac disk image
+
+The [Mac packaging guide](MACOS.md) covers the optional universal DMG. It adds a menu bar launcher, Node.js runtime, its license and the verified SmolLM2 starter to the same web build. No separate web frontend is built. Never add a signed image, signing key, Keychain profile or notarization log to the source package.
 
 ## Verification and failure handling
 

@@ -46,4 +46,6 @@ On a fresh checkout before installing dependencies, `npm run test:audit` tests t
 
 To inspect exactly what would be included locally, run `node scripts/package.mjs source ../source-copy` or, after building, `node scripts/package.mjs web ../web-copy`. Choose new destination directories. The web copy starts with `node server.cjs`.
 
+For the optional Mac disk image, see [Mac packaging and checks](docs/MACOS.md). The launcher starts the same web server. The regular web build and tests require no Mac tools, Apple account or signing credentials.
+
 Keep examples fictional and omit local profiles, captured data, secrets and generated files from contributions. By submitting a contribution, you agree to license it under Apache-2.0.

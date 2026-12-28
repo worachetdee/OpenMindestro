@@ -4,6 +4,8 @@ The product is a browser workspace at `http://127.0.0.1:47183`. Desktop, phone a
 
 ## Browser and server
 
+The [Mac download](MACOS.md) is a way to start this same server and open the user's browser. Its menu bar launcher owns only its child process. There is no embedded browser, alternate data store, native editor or app-specific browser bridge. The server still prints the address when started from source.
+
 `apps/web/server.cjs` binds IPv4 loopback. It rejects a mismatched Host or Origin. Static routes accept only GET and HEAD without bodies. The single POST route, `/api/ai`, requires same-origin JSON, an explicit client header, a bounded body and a known provider action. It serves an explicit static file inventory, known page routes, two build checks and an optional verified model file. The server cannot read the browser's notes database. A busy port is an error because changing the origin would select a different workspace.
 
 `apps/web/app` mounts the workspace. `lib/router.ts` keeps internal navigation on the same origin. The local name, avatar, language, appearance, app visibility and keyboard preferences belong to the current browser profile. Other browsers and profiles start independently.
@@ -15,7 +17,7 @@ SQLite runs in a worker, using browser storage. Imported files, exports and prot
 - Workspace lookups use saved local data. Opening time slots, reminders, Review, Sparks and scheduling need no model. A proposed task edit carries the note version, previous value and prospective value. Approval and undo check the saved state before applying changes.
 - Local text generation uses one GGUF file or the browser’s own on-device language model. The editor wand selects a note. The user sends the prompt. Generated text has no write or tool authority. Saving a reply creates a separate note on request.
 - Optional personal API keys let Chat use OpenAI, Claude, Grok or DeepSeek. A key lives in memory on the current page. The local server contacts a provider only when the user requests models, tests a key or sends a prompt. Attaching a note requires confirmation before provider use.
-- The app has no automatic model download. The source-only `pnpm model` command can prepare an optional starter file. A browser-managed model may require the user to start a download through the browser. See [Privacy and storage](../PRIVACY.md).
+- The app has no automatic model download. The Mac image includes the optional starter that `pnpm model` prepares for source users. Only choosing it loads a copy into the browser. A browser-managed model may require the user to start a download through the browser. See [Privacy and storage](../PRIVACY.md).
 
 ## Review a change
 

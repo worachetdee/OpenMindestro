@@ -13,6 +13,8 @@ The editor autosaves. Wait for **Saved** before leaving. If a save is interrupte
 
 ## What leaves the tab
 
+The optional Mac launcher starts one copy of the same local server and opens the workspace in your default browser. It does not import a browser profile or store your notes. The server stays open when you close a tab. **Quit OpenMindestro** in the menu bar stops it. **Copy Address** copies only the fixed loopback address. Replacing or removing the launcher leaves the browser's site data in place.
+
 The server listens on IPv4 loopback only. It serves static files, the read-only build checks `/api/health` and `/api/offline`, and an optional verified starter file at `/local-ai/starter.gguf`. With local models or workspace tools, the app keeps prompts and note contents in the browser. The optional personal API key feature uses the separate request described below. Like any local web server it can see request paths, including the opaque note ID when you open a direct link. The server keeps no request log. It has no workspace database.
 
 The app requests its own files from that address. It has no usage reporting, remote font loader, link previews or external update checks. Imported external images are not downloaded. Deliberately opening a web link leaves the app and contacts the destination. Files you import are read in the browser. Downloads go wherever your browser saves them. Keep exports out of shared folders if they contain private material.
@@ -27,7 +29,9 @@ Chat reads saved workspace records and labels local answers. Check the cited ite
 
 **Local AI** labels locally generated text. The model gets the current prompt and, if you attach a note, its title and Markdown. It receives no other notes, image files, earlier messages or editing tools. An answer can be inaccurate. Review it before copying or saving it. **Workspace data** labels direct lookups and proposed task changes.
 
-Local models run without a provider. The inference software is part of the offline app. Weights are separate.
+Local models run without a provider. The inference software is part of the offline app. Model files are separate from the offline page cache.
+
+- The Mac disk image includes a verified 105 MB SmolLM2 starter. It remains inactive until you choose **Use SmolLM2**. This selection reads the file from the local server without contacting a model host.
 
 - The optional source command `pnpm model` contacts Hugging Face and its download servers for one fixed file. It sends no workspace data. The verified file stays beside `server.cjs`. Opening AI models checks availability on loopback with a HEAD request. **Use SmolLM2** reads the file from that local server and verifies it before use.
 - **Choose GGUF file** reads the selected file directly in the browser. A file model runs in a local WebAssembly worker. IndexedDB database `om-inference-v1` keeps one model file. You can use it even when the local server is offline once the app is cached. Backups exclude model files. **Remove model** deletes the browser copy. It leaves your original file and any copy beside the server intact.

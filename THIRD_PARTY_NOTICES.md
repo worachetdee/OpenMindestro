@@ -14,6 +14,12 @@ Fraunces, IBM Plex Sans, Inter, Lora, Space Grotesk, Noto Sans JP, Noto Sans SC,
 
 ## Optional weights
 
-The source and web packages exclude models, weights and browsers. The optional setup command obtains a [GGUF quantization](https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF) of [SmolLM2-135M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct) from a pinned revision. See the model cards for terms, intended use and limitations.
+The source and portable web packages exclude models, weights and browsers. The Mac disk image includes the same optional starter that `pnpm model` obtains for source users.
 
-The source lockfile lists development and verification tools separately from the browser inventory. The third-party terms apply to their respective components.
+The included file is [SmolLM2-135M-Instruct-Q4_K_M.gguf](https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF/tree/09816acd5d99df7be770d85ea30822623dab342c), quantized by bartowski from [SmolLM2-135M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct) by Hugging Face. Both are published under the [Apache License, Version 2.0](LICENSE). OpenMindestro redistributes the quantized file unchanged. Refer to the model cards for intended use and limitations.
+
+## Mac distribution
+
+The Mac launcher includes the [Node.js 22.24.0](https://nodejs.org/en/download/archive/v22.24.0) runtime. Its architecture slices are signed for this distribution. The complete Node.js license and bundled dependency notices are in `OpenMindestro.app/Contents/Resources/web/notices/Node-LICENSE.rtf`. The web package, notices, model and Apache license are in that same `web` directory. No browser is bundled.
+
+The source lockfile lists development and verification tools separately from the browser inventory. The Mac packaging script pins two additional build tools, `ds-store` and `mac-alias`, which stay outside the distributed application. The third-party terms apply to their respective components.
