@@ -13,6 +13,11 @@ const projectDocs = [
   "PRIVACY.md",
   "BACKUPS.md",
   "THIRD_PARTY_NOTICES.md",
+  "screenshots/workspace.png",
+  "screenshots/sparks.png",
+  "screenshots/task-board.png",
+  "screenshots/local-chat.png",
+  "screenshots/api-keys.png",
 ];
 const legal = /^(?:[a-zA-Z0-9@._+-]+\/)*[a-zA-Z0-9@._+-]+\.(?:txt|md|json)$/;
 const cleanName = /^(?!\.)[a-zA-Z0-9_@.+-]+$/;
