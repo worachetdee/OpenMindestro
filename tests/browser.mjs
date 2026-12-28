@@ -3,7 +3,7 @@ import { companion } from "./companion.mjs";
 import { inference } from "./inference.mjs";
 import { replacement, tryUpdate, confirmUpdate } from "./offline.mjs";
 import { thinking } from "./thinking.mjs";
-import { preferences, languages, modelContract } from "./preferences.mjs";
+import { firstSettingsLink, preferences, languages, modelContract } from "./preferences.mjs";
 import {
   track,
   trackFailed,
@@ -28,6 +28,7 @@ import {
 import { compatibility, invalidArchives } from "./archives.mjs";
 import {
   quota,
+  projectWrites,
   blockedLock,
   blockedSiteData,
   unavailable,
@@ -308,6 +309,11 @@ try {
     await closeBrowser();
   }
   if (group("prefs")) {
+    for (const topic of ["providers", "models"]) {
+      await browser("link-" + topic, { start: "/settings/" + topic });
+      await firstSettingsLink(page, topic);
+      await closeBrowser();
+    }
     await browser("preferences");
     await preferences(page);
     await closeBrowser();
@@ -372,6 +378,9 @@ try {
     await closeBrowser();
     await browser("idb-abort", { storage: "quota" });
     await quota(page, retry);
+    await closeBrowser();
+    await browser("project-retry", { storage: "quota" });
+    await projectWrites(page);
     await closeBrowser();
     for (const storage of ["noLocks", "deniedLocks"]) {
       await browser(storage, { storage });

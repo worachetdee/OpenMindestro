@@ -15,6 +15,13 @@ export const CHAT = {
     zh: "试试笔记标题、“今天有什么安排？”或“完成”加任务标题。",
     zht: "試試筆記標題、「今天有什麼行程？」或「完成」加任務標題。",
   },
+  noMatches: {
+    en: "No matching notes. Try another title or keyword.",
+    ja: "該当するノートがありません。別のタイトルやキーワードで検索してください。",
+    th: "ไม่พบโน้ตที่ตรงกัน ลองใช้ชื่อหรือคำค้นอื่น",
+    zh: "没有找到匹配的笔记。请尝试其他标题或关键词。",
+    zht: "找不到相符的筆記。請試試其他標題或關鍵字。",
+  },
   check: {
     en: "Review this change before it takes effect.",
     ja: "変更内容を確認してから適用してください。",

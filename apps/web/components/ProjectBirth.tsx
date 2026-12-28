@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { useDialog } from "@/lib/useDialog";
 import { TextField } from "@/components/ui/FormField";
 import { createPortal } from "react-dom";
-import { declareFolder } from "@/lib/corpus";
+import { declareFolder, newFolderName } from "@/lib/corpus";
 import { useT } from "@/lib/i18n";
 import { Button } from "@/components/ui/Button";
 import { NOTES } from "@/locales/notes";
@@ -21,7 +21,7 @@ export function ProjectBirth({
   const dialog = useRef<HTMLDivElement>(null);
   useDialog(dialog, onCancel);
   const birth = () => {
-    if (!name.trim()) return;
+    if (!newFolderName(name)) return setErr(t("invalidProjectName"));
     declareFolder(name)
       .then((clean) => onBorn(clean))
       .catch((e) => setErr(e instanceof Error ? e.message : String(e)));

@@ -11,7 +11,6 @@ import { BTN, MENU } from "@/lib/ui";
 import { EV } from "@/lib/events";
 import { MobileSheet } from "./ui/MobileSheet";
 import { DUO } from "@/locales/duo";
-import { setFolder } from "@/lib/corpus";
 import { CHROME, NAV } from "@/locales/chrome";
 export type NavRowActionAnchor = {
   left: number;
@@ -57,15 +56,13 @@ export function NavRowNewMenu({
     setCreating(true);
     setFailed(false);
     try {
-      const id = await createTypedTemplateNote(kind, lang);
-      if (folder) await setFolder(id, folder);
+      const id = await createTypedTemplateNote(kind, lang, folder);
       await refresh();
       open(id);
       choose();
       router.push("/write");
-    } catch (error) {
+    } catch {
       setFailed(true);
-      console.error("[new-note-menu] creation failed", error);
     } finally {
       setCreating(false);
     }

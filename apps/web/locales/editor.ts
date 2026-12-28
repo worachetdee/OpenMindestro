@@ -508,11 +508,11 @@ export const EDITOR = {
     zht: "新增專案…",
   },
   folderInputPlaceholder: {
-    en: "work/looms… (Enter saves, empty clears)",
-    ja: "work/looms… (Enterで保存、空欄で解除)",
-    th: "work/looms… (Enter บันทึก เว้นว่างเพื่อล้าง)",
-    zh: "work/looms…（Enter 保存，留空清除）",
-    zht: "work/looms…（Enter 儲存，留空清除）",
+    en: "work/looms… (Enter to save)",
+    ja: "work/looms… (Enterで保存)",
+    th: "work/looms… (Enter เพื่อบันทึก)",
+    zh: "work/looms…（Enter 保存）",
+    zht: "work/looms…（Enter 儲存）",
   },
   recoverTrash: {
     en: "Restore from Settings → Trash.",

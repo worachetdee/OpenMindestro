@@ -115,6 +115,13 @@ export const NOTES = {
     zh: "创建后为空。随时可以把笔记归入其中。",
     zht: "建立後為空。隨時可以把筆記歸入其中。",
   },
+  invalidProjectName: {
+    en: "Enter a project name. Avoid . or .. as folder names.",
+    ja: "プロジェクト名を入力してください。フォルダ名に「.」や「..」は使えません。",
+    th: "ป้อนชื่อโปรเจกต์ ห้ามใช้ . หรือ .. เป็นชื่อโฟลเดอร์",
+    zh: "请输入项目名称。文件夹名称不能是 . 或 ..。",
+    zht: "請輸入專案名稱。資料夾名稱不能是 . 或 ..。",
+  },
   projectName: {
     en: "Project name",
     ja: "プロジェクト名",

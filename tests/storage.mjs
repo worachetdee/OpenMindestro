@@ -355,6 +355,44 @@ async function pWait(tab, part) {
   );
 }
 
+export async function projectWrites(p) {
+  await $(p, "onboarding-next").click();
+  await newText(p, "January", "Floor plan");
+  const startMove = async () => {
+    await $(p, "note-project").click();
+    await $(p, "folder-new").click();
+  };
+  const input = $(p, "folder-new-input");
+  await startMove();
+  await input.fill("Planning");
+  await input.press("Enter");
+  await $(p, 'note-project="Planning"').waitFor();
+  await startMove();
+  for (const bad of ["..", "Map/../Route", "/"]) {
+    await input.fill(bad);
+    await input.press("Enter");
+    await p.locator('[data-folder-pick] [role="alert"]').waitFor();
+    assert.equal(await input.getAttribute("aria-invalid"), "true");
+  }
+  // The quota fixture rejects the next snapshot containing this destination.
+  await input.fill("Quiet street");
+  await input.press("Enter");
+  const error = $(p, 'storage-error="write"');
+  await error.waitFor();
+  assert.match(await error.innerText(), /could not save this change/);
+  await p.reload();
+  await waitNote(p, "January", "Floor plan");
+  await $(p, 'note-project="Planning"').waitFor();
+  assert.equal(rows(await unpack(await backup(p)), "notes")[0].folder, "Planning");
+  await $(p, "note-project").click();
+  await $(p, "folder-clear").click();
+  await $(p, 'note-project=""').waitFor();
+  assert.equal(rows(await unpack(await backup(p)), "notes")[0].folder, null);
+  console.log(
+    "PASS invalid or rejected project moves retain the original assignment until explicit clear",
+  );
+}
+
 export async function quota(p, archive) {
   await $(p, "setup-restore").click();
   await reviewFile(p, archive);

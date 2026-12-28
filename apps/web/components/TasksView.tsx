@@ -29,7 +29,7 @@ import { priorityFlagClass } from "@/components/TaskStrip";
 import { TabPage } from "@/components/TabPage";
 import { TabSearchControl } from "@/components/TabSearchControl";
 import { TabControlGroup } from "@/components/ui/TabControlGroup";
-import { listDeclaredFolders, setFolder, type CorpusNote } from "@/lib/corpus";
+import { listDeclaredFolders, type CorpusNote } from "@/lib/corpus";
 import { formatDate, useDatetime } from "@/lib/datetime";
 import { useLang, useT } from "@/lib/i18n";
 import { useCorpus } from "@/lib/store";
@@ -184,7 +184,15 @@ function TasksBody() {
   const lang = useLang();
   const dt = useDatetime();
   const router = useRouter();
-  const { ready: corpusReady, notes, version, open, refresh } = useCorpus();
+  const {
+    ready: corpusReady,
+    notes,
+    version,
+    open,
+    refresh,
+    reportError,
+    reportReadError,
+  } = useCorpus();
   const now = useDeadlineClock();
   const columns = useTaskBoard();
   const { board } = columns;
@@ -246,8 +254,9 @@ function TasksBody() {
           setDeclaredFoldersReady(true);
         }
       })
-      .catch(() => {
+      .catch((error) => {
         if (!dead) {
+          reportReadError(error);
           setDeclaredFolders([]);
           setDeclaredFoldersReady(true);
         }
@@ -255,7 +264,7 @@ function TasksBody() {
     return () => {
       dead = true;
     };
-  }, [version]);
+  }, [version, reportReadError]);
   const choices = useMemo(
     () => focusChoices(scopeGraph, declaredFolders),
     [scopeGraph, declaredFolders],
@@ -447,12 +456,12 @@ function TasksBody() {
     setNewOpen(false);
     router.push("/write");
     try {
-      const id = await createTypedTemplateNote(kind, lang);
-      if (scopeMode === "focus" && liveScope?.kind === "project") await setFolder(id, liveScope.folder);
+      const folder = scopeMode === "focus" && liveScope?.kind === "project" ? liveScope.folder : null;
+      const id = await createTypedTemplateNote(kind, lang, folder);
       await refresh();
       open(id);
     } catch (error) {
-      console.error("[tasks-new-menu] creation failed", error);
+      reportError("write", error);
     }
   };
   const [drag, setDrag] = useState<{

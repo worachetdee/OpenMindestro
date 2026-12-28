@@ -4,6 +4,17 @@ import { seedAgenda } from "./assistant.mjs";
 import { restore } from "./files.mjs";
 const select = (p, name) => $(p, 'settings-tab="' + name + '"').click();
 const dialog = (p) => p.locator("[data-dialog-shell] [role=dialog]").last();
+export async function firstSettingsLink(p, topic) {
+  await $(p, "onboarding-next").click();
+  await $(p, 'settings-pane="' + topic + '"').waitFor();
+  await $(p, topic === "providers" ? "api-key" : "choose-file").waitFor();
+  assert.equal(new URL(p.url()).pathname, "/settings/" + topic);
+  await closeSettings(p);
+  await p.locator(".tiptap[contenteditable=true]").first().waitFor();
+  assert.equal(new URL(p.url()).pathname, "/write");
+  console.log("PASS first use opens linked settings and returns to writing", topic);
+}
+
 export async function preferences(p) {
   await $(p, "onboarding-next").click();
   await settings(p, "profile");

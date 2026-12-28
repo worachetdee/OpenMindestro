@@ -11,6 +11,7 @@ import { useDialog } from "@/lib/useDialog";
 import { LAYER } from "@/lib/layers";
 import { useCorpus } from "@/lib/store";
 import { useRouter } from "@/lib/router";
+import { setting } from "@/lib/settings-registry";
 import { useDuoPosture } from "@/lib/duo";
 import { useT } from "@/lib/i18n";
 import { ACTIVATION } from "@/locales/activation";
@@ -31,10 +32,17 @@ export function Onboarding() {
   const router = useRouter();
   const posture = useDuoPosture(),
     folded = posture === "book" || posture === "desk";
+  const finish = () => {
+    // Keep an explicit Settings link through first use. A requested tour
+    // needs the editor as its starting point.
+    const topic = location.pathname.match(/^\/settings\/([\w-]+)$/)?.[1];
+    finishSetup();
+    if (tour) router.replace("/write?tour=1");
+    else if (!topic || !setting(topic)) router.replace("/write");
+  };
   const start = () => {
     startDraft();
-    finishSetup();
-    router.replace(tour ? "/write?tour=1" : "/write");
+    finish();
   };
   useDialog(dialog, () => (selection ? select(null) : start()), {
     level: LAYER.flow,
@@ -116,8 +124,7 @@ export function Onboarding() {
                     setLastImport(result);
                     await refresh();
                     if (result.ids[0]) open(result.ids[0]);
-                    finishSetup();
-                    router.replace(tour ? "/write?tour=1" : "/write");
+                    finish();
                   }}
                 />
               </div>

@@ -87,7 +87,8 @@ export function NotesView() {
   const ta = useT(APPS);
   const tm = useT(MIND);
   const lang = useLang();
-  const { ready, notes, open, version, startDraft, refresh, reportReadError } = useCorpus();
+  const { ready, notes, open, version, startDraft, refresh, reportReadError, reportError } =
+    useCorpus();
   const router = useRouter();
   const {
     spec: sort,
@@ -292,21 +293,20 @@ export function NotesView() {
     setNewOpen(false);
     router.push("/write");
     try {
-      const id = await createTypedTemplateNote(kind, lang);
-      if (activeFolder) await setFolder(id, activeFolder);
+      const id = await createTypedTemplateNote(kind, lang, activeFolder);
       await refresh();
       open(id);
     } catch (error) {
-      console.error("[notes-new-menu] creation failed", error);
+      reportError("write", error);
     }
   };
   const DRAG_TYPE = "application/x-openmindestro-note";
   const [dropOn, setDropOn] = useState<string | null>(null);
-  const fileInto = (noteId: string, folder: string) => {
+  const fileInto = (noteId: string, folder: string | null) => {
     setDropOn(null);
     void setFolder(noteId, folder)
       .then(() => refresh())
-      .catch((err) => console.warn("[folder] not moved:", err));
+      .catch((err) => reportError("write", err));
   };
   const [deckMenu, setDeckMenu] = useState<{
     x: number;
@@ -646,12 +646,8 @@ export function NotesView() {
                     onDrop={(event) => {
                       event.preventDefault();
                       const id = event.dataTransfer.getData(DRAG_TYPE);
-                      setDropOn(null);
-                      if (id) {
-                        void setFolder(id, null)
-                          .then(() => refresh())
-                          .catch((err) => console.warn("[folder] not moved:", err));
-                      }
+                      if (id) fileInto(id, null);
+                      else setDropOn(null);
                     }}
                     className={`inline-flex h-7 items-center px-2 ${
                       dropOn === ""
@@ -1037,7 +1033,7 @@ export function NotesView() {
                 setActiveFolder((cur) => (cur === folder ? null : cur));
                 return refresh();
               })
-              .catch((err) => console.warn("[project] not deleted:", err));
+              .catch((err) => reportError("write", err));
           }}
         />
       )}

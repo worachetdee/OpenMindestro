@@ -95,7 +95,9 @@ export async function providerUI(p, calls, browser) {
   await click("onboarding-next");
   const editor = p.locator(".tiptap[contenteditable=true]").first();
   await editor.waitFor();
-  const title = compact ? "Selected note" + "Unbroken".repeat(24) : "Selected note";
+  const title = compact
+    ? "Selected note" + "Unbroken".repeat(24)
+    : "Selected note ÉTIQUETTE น้ำ 茶 记录 園";
   await button("note-title").fill(title);
   await editor.fill("Bring the blue umbrella.");
   await wait('save-state="saved"');
@@ -164,6 +166,35 @@ export async function providerUI(p, calls, browser) {
   await click("chat-send");
   await wait('chat-via="local"');
   assert.equal(calls.length, 4);
+  if (browser === "chromium") {
+    for (const question of [
+      "Find my notes about e\u0301tiquette",
+      "Search my notes for umbrella",
+      "ค้นหาโน้ต น้ำ",
+      "茶のノートを探して",
+      "查找笔记记录",
+      "搜尋筆記園",
+      "Find notes about absentxyz",
+    ]) {
+      const replies = p.locator('[data-chat-msg="assistant"]');
+      const next = replies.nth(await replies.count());
+      await input.fill(question);
+      await click("chat-send");
+      await next.locator('[data-chat-via="local"]').waitFor();
+      const links = next.locator("[data-chat-source]");
+      if (question.includes("absentxyz")) {
+        assert.equal(await links.count(), 0);
+        assert.match(await next.innerText(), /No matching notes/);
+      } else {
+        assert.equal(await links.count(), 1);
+        assert.equal(await links.innerText(), title);
+      }
+      assert.equal(calls.length, 4);
+    }
+    console.log(
+      "PASS five-language note queries, Unicode titles and no matches stay local with a provider selected",
+    );
+  }
   for (const provider of ["anthropic", "grok", "deepseek"]) {
     await click("chat-api");
     await click("chat-manage-keys");

@@ -347,15 +347,22 @@ export function normFolder(path: string): string | null {
     .join("/");
   return clean || null;
 }
+export function newFolderName(path: string): string | null {
+  if (path.split(/[\\/]+/).some((part) => [".", ".."].includes(part.trim()))) return null;
+  return normFolder(path);
+}
 export async function setFolder(id: string, folder: string | null): Promise<void> {
-  await exec("UPDATE notes SET folder = ?, updated_at = ? WHERE id = ?", [
-    folder ? normFolder(folder) : null,
-    Date.now(),
-    id,
-  ]);
+  // Only the explicit clear action passes null. Keep existing names from
+  // imported workspaces intact when moving a note to a listed project.
+  if (folder !== null && !newFolderName(folder)) throw new Error("Invalid project name");
+  const rows = await exec(
+    "UPDATE notes SET folder = ?, updated_at = ? WHERE id = ? AND deleted_at IS NULL RETURNING id",
+    [folder, Date.now(), id],
+  );
+  if (!rows.length) throw new Error("Another edit reached this note.");
 }
 export async function declareFolder(name: string, description?: string): Promise<string> {
-  const clean = normFolder(name);
+  const clean = newFolderName(name);
   if (!clean) throw new Error("a folder needs a name");
 
   const now = Date.now();
@@ -371,16 +378,22 @@ export async function declareFolder(name: string, description?: string): Promise
   return clean;
 }
 export async function deleteFolder(folder: string): Promise<number> {
-  const rows = await exec<{
-    n: number;
-  }>("SELECT COUNT(*) AS n FROM notes WHERE folder = ? AND deleted_at IS NULL", [folder]);
   const now = Date.now();
-  await exec("UPDATE notes SET folder = NULL, updated_at = ? WHERE folder = ?", [now, folder]);
-  await exec(
-    "UPDATE folders SET deleted_at = ?, updated_at = ? WHERE name = ? AND deleted_at IS NULL",
-    [now, now, folder],
-  );
-  return rows[0]?.n ?? 0;
+  const [counts] = await execBatch([
+    {
+      sql: "SELECT COUNT(*) AS n FROM notes WHERE folder = ? AND deleted_at IS NULL",
+      params: [folder],
+    },
+    {
+      sql: "UPDATE notes SET folder = NULL, updated_at = ? WHERE folder = ?",
+      params: [now, folder],
+    },
+    {
+      sql: "UPDATE folders SET deleted_at = ?, updated_at = ? WHERE name = ? AND deleted_at IS NULL",
+      params: [now, now, folder],
+    },
+  ]);
+  return Number(counts?.[0]?.n ?? 0);
 }
 export async function listFolders(): Promise<
   {

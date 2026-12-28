@@ -94,6 +94,9 @@ export async function thinking(p, empty) {
   await $(p, "deepfield-stage").waitFor({ state: "hidden" });
   await $(p, "space-new").click();
   await $(p, "space-new-project").click();
+  await $(p, "new-project-input").fill("..");
+  await $(p, "new-project-input").press("Enter");
+  await p.locator("[data-new-project-panel] [aria-invalid=true]").waitFor();
   await $(p, "new-project-input").fill("Paper studio");
   await $(p, "new-project-input").press("Enter");
   await $(p, "new-project-panel").waitFor({ state: "hidden" });
@@ -109,4 +112,31 @@ export async function thinking(p, empty) {
   const after = await unpack(await backup(p));
   assert.equal(rows(after, "notes").find((n) => n.title === "Roller practice")?.folder, "Paper studio");
   console.log("PASS Mind map and field, persistent view switch, project creation and scoped note");
+  const notesUrl = new URL("/notes", p.url()).href;
+  await p.goto(notesUrl);
+  await $(p, 'project-card="Paper studio"').click();
+  await $(p, 'notes-scope="Paper studio"').waitFor();
+  await $(p, "notes-tab-new").click();
+  await $(p, "notes-tab-new-task").click();
+  await $(p, 'task-status="open"').waitFor();
+  await $(p, 'note-project="Paper studio"').waitFor();
+  await $(p, "note-title").fill("Order paper");
+  await $(p, 'save-state="saved"').waitFor();
+  const scoped = rows(await unpack(await backup(p)), "notes").filter(
+    (n) => n.folder === "Paper studio",
+  );
+  assert.equal(scoped.length, 2);
+  assert.equal(scoped.find((n) => n.title === "Order paper")?.kind, "task");
+  await p.goto(notesUrl);
+  await $(p, 'folder-more="Paper studio"').click();
+  await $(p, 'menu-item="delete-project"').click();
+  await $(p, "project-delete-confirm").click();
+  await $(p, 'folder-card="Paper studio"').waitFor({ state: "hidden" });
+  await p.reload();
+  await $(p, "notes-tab-new").waitFor();
+  const result = await unpack(await backup(p));
+  for (const source of scoped)
+    assert.equal(rows(result, "notes").find((n) => n.id === source.id)?.folder, null);
+  assert.ok(rows(result, "folders").find((r) => r.name === "Paper studio")?.deleted_at);
+  console.log("PASS project task creation and project removal keep both notes after restart");
 }

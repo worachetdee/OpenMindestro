@@ -362,7 +362,7 @@ function ChatSurface({
       if (writing) setPrompt(q);
       let response;
       if (!writing) {
-        response = await answerFromWorkspace(q, prev, lang);
+        response = await answerFromWorkspace(q, prev, lang, notes);
       } else if (mode === "api") {
         if (!api) throw new ProviderError("changed");
         const body = await providerReply(api, writingInput(q, context), op.signal);

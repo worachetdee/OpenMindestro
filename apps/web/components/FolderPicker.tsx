@@ -2,11 +2,12 @@
 import { isComposingKey } from "@/lib/keyboard";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { listFolders, setFolder } from "@/lib/corpus";
+import { listFolders, newFolderName, setFolder } from "@/lib/corpus";
 import { useCorpus } from "@/lib/store";
 import { useT } from "@/lib/i18n";
 import { BTN, MENU } from "@/lib/ui";
 import { EDITOR } from "@/locales/editor";
+import { NOTES } from "@/locales/notes";
 export function FolderPicker({
   x,
   y,
@@ -23,7 +24,8 @@ export function FolderPicker({
   width?: string;
 }) {
   const te = useT(EDITOR);
-  const { refresh } = useCorpus();
+  const t = useT(NOTES);
+  const { refresh, reportError, reportReadError } = useCorpus();
   const ref = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{
     left: number;
@@ -37,9 +39,10 @@ export function FolderPicker({
   >([]);
   const [creating, setCreating] = useState(false);
   const [draft, setDraft] = useState("");
+  const [invalid, setInvalid] = useState(false);
   useEffect(() => {
-    void listFolders().then((rows) => setFolders(rows));
-  }, []);
+    void listFolders().then(setFolders).catch(reportReadError);
+  }, [reportReadError]);
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -48,7 +51,7 @@ export function FolderPicker({
       left: Math.max(8, Math.min(x, window.innerWidth - rect.width - 8)),
       top: Math.max(8, Math.min(y, window.innerHeight - rect.height - 8)),
     });
-  }, [x, y, folders.length, creating]);
+  }, [x, y, folders.length, creating, invalid]);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (isComposingKey(event)) return;
@@ -64,7 +67,7 @@ export function FolderPicker({
     onClose();
     void setFolder(noteId, folder)
       .then(() => refresh())
-      .catch((err) => console.warn("[folder] not moved:", err));
+      .catch((err) => reportError("write", err));
   };
   if (typeof document === "undefined") return null;
   return createPortal(
@@ -78,19 +81,30 @@ export function FolderPicker({
         style={pos ? { left: pos.left, top: pos.top } : { left: x, top: y, visibility: "hidden" }}
         onMouseDown={(e) => e.stopPropagation()}
       >
+        {invalid && (
+          <p role="alert" className="mb-1 text-flag">
+            {t("invalidProjectName")}
+          </p>
+        )}
         {creating ? (
           <input
             type="text"
             autoFocus
             data-folder-new-input
+            aria-label={t("projectName")}
+            aria-invalid={invalid}
             value={draft}
-            onChange={(e) => setDraft(e.target.value)}
+            onChange={(e) => {
+              setInvalid(false);
+              setDraft(e.target.value);
+            }}
             onKeyDown={(e) => {
               if (isComposingKey(e.nativeEvent)) return;
               if (e.key === "Enter") {
                 e.preventDefault();
-                const name = draft.trim();
+                const name = newFolderName(draft);
                 if (name) fileInto(name);
+                else setInvalid(true);
               } else if (e.key === "Escape") {
                 e.stopPropagation();
                 setCreating(false);

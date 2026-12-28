@@ -7,6 +7,7 @@ import type { Provider } from "./providers";
 import { newId } from "./id";
 import { recordLabel } from "./record-label";
 import { type Lang, tr } from "./i18n";
+import type { CorpusNote } from "./corpus";
 import { CHAT } from "@/locales/chat";
 import { snippet } from "./text";
 
@@ -127,24 +128,84 @@ async function proposal(input: { name: string; day?: string }, lang: Lang): Prom
   };
 }
 
-// Keep scheduled work and changes on the verifiable, reviewable path,
-// including when the user has chosen a generative model.
-export function workspaceRequest(question: string, previous: string[]) {
-  if (parseChange(question)) return true;
-  const req = agendaRequest(question, previous[0], previous[1]);
+// Explicit note lookups stay local even when a provider is selected.
+// Recognize explicit commands independent of the interface language.
+function noteSearch(question: string): string | undefined {
+  const q = question.trim().replace(/[.!?。！？]+$/u, "");
+  const prefix =
+    /^(?:please |can you |could you )*(?:find|search(?: for| in)?|look up|show(?: me)?) (?:my )?notes?\b(?: (?:about|for|on|with|containing)\b)?/iu.exec(
+      q,
+    ) ??
+    /^(?:ค้นหา(?:ใน)?โน้ต|(?:查找|搜索|搜尋|尋找)(?:我的)?(?:笔记|筆記)|(?:ノート|メモ)(?:で|から)検索)/u.exec(
+      q,
+    );
+  if (prefix) return q.slice(prefix[0].length).replace(/^\s*[:：]?\s*/u, "");
   return (
-    !!(req?.recap || (req && resolveAgenda(req))) ||
-    /^(?:find|search|look up|show) (?:my )?notes?\b/i.test(question)
+    /^(?:find|search for|look up) (.+?) in (?:my )?notes$/iu.exec(q)?.[1] ??
+    /^(.+?)(?:の|についての)(?:ノート|メモ)を(?:探して|検索して|検索)$/u.exec(q)?.[1] ??
+    /^(.+?)を(?:ノート|メモ)(?:で|から)(?:探して|検索して|検索)$/u.exec(q)?.[1]
   );
+}
+
+function searchNotes(question: string, notes: CorpusNote[], lang: Lang, query?: string): Answer {
+  const filler =
+    /^(search|find|tell|me|about|show|for|notes?|the|my|look|up|what|is|in|on|do|where|of|with|and|our|did|we|have)$/;
+  const terms = [...new Set(normalize(query ?? question).split(" "))]
+    .filter((term) => term && (query !== undefined || (!filler.test(term) && !/^[a-z]$/.test(term))))
+    .slice(0, 8);
+  // Use the same active corpus as the search palette. SQLite lower() only
+  // handles ASCII. Normalize both sides, including Thai combining marks.
+  const hits = terms.length
+    ? notes
+        .map((note) => {
+          const title = note.title.normalize("NFKC").toLowerCase();
+          const body = note.content_md.normalize("NFKC").toLowerCase();
+          let score = 0;
+          for (const term of terms) {
+            if (title.includes(term)) score += 4;
+            else if (body.includes(term)) score++;
+            else if (query !== undefined) return { note, score: 0 };
+          }
+          return { note, score };
+        })
+        .filter((hit) => hit.score > 0)
+        .sort((a, b) => b.score - a.score || b.note.updated_at - a.note.updated_at)
+        .slice(0, 5)
+        .map((hit) => hit.note)
+    : query === ""
+      ? notes.slice(0, 5)
+      : [];
+  return {
+    body:
+      hits
+        .map(
+          (n) =>
+            "**" +
+            recordLabel(n.title || tr(CHAT.untitled, lang)) +
+            "**\n" +
+            recordLabel(snippet(n.content_md.slice(0, 400))),
+        )
+        .join("\n\n") || tr(query === undefined ? CHAT.help : CHAT.noMatches, lang),
+    sources: hits.map((n) => n.id),
+  };
+}
+
+export function workspaceRequest(question: string, previous: string[]) {
+  if (parseChange(question) || noteSearch(question) !== undefined) return true;
+  const req = agendaRequest(question, previous[0], previous[1]);
+  return !!(req?.recap || (req && resolveAgenda(req)));
 }
 
 export async function answerFromWorkspace(
   question: string,
   previous: string[],
   lang: Lang,
+  notes: CorpusNote[],
 ): Promise<Answer> {
   const change = parseChange(question);
   if (change) return proposal(change, lang);
+  const search = noteSearch(question);
+  if (search !== undefined) return searchNotes(question, notes, lang, search);
   const req = agendaRequest(question, previous[0], previous[1]);
   if (req?.recap) {
     const notes = await writingData(req.period ?? "today");
@@ -164,42 +225,7 @@ export async function answerFromWorkspace(
       sources: [...new Set(shown.filter((item) => item.source !== "event").map((item) => item.id))],
     };
   }
-  const terms = [
-    ...new Set(
-      normalize(question)
-        .split(" ")
-        .filter(
-          (s) =>
-            s.length > 1 &&
-            !/^(search|find|tell|me|about|show|for|notes?|the|my|look|up|what|is|in|on|do|where|of|with|and|our|did|we|have)$/.test(
-              s,
-            ),
-        ),
-    ),
-  ].slice(0, 8);
-  const hits = terms.length
-    ? await exec<{ id: string; title: string; body: string }>(
-        `SELECT n.id,n.title,substr(n.content_md,1,400) AS body,
-  sum(CASE WHEN instr(lower(n.title),term.value)>0 THEN 4 ELSE 1 END) AS relevance
-  FROM notes n JOIN json_each(?) term
-  WHERE n.deleted_at IS NULL AND n.archived=0 AND (instr(lower(n.title),term.value)>0 OR instr(lower(n.content_md),term.value)>0)
-  GROUP BY n.id ORDER BY relevance DESC,n.updated_at DESC LIMIT 5`,
-        [JSON.stringify(terms)],
-      )
-    : [];
-  return {
-    body:
-      hits
-        .map(
-          (n) =>
-            "**" +
-            recordLabel(n.title || tr(CHAT.untitled, lang)) +
-            "**\n" +
-            recordLabel(snippet(n.body)),
-        )
-        .join("\n\n") || tr(CHAT.help, lang),
-    sources: hits.map((n) => n.id),
-  };
+  return searchNotes(question, notes, lang);
 }
 
 export async function saveExchange(

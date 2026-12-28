@@ -8,6 +8,6 @@ export function typedTemplateBody(kind: TypedNoteKind, lang: Lang, captured = ""
   const body = fillTemplate(tr(template.body, lang), lang).trimEnd();
   return captured.trim() ? `${body}\n\n${captured.trim()}` : `${body}\n`;
 }
-export async function createTypedTemplateNote(kind: TypedNoteKind, lang: Lang) {
-  return createLocalNote("", typedTemplateBody(kind, lang), kind);
+export async function createTypedTemplateNote(kind: TypedNoteKind, lang: Lang, folder: string | null) {
+  return createLocalNote("", typedTemplateBody(kind, lang), kind, folder);
 }
