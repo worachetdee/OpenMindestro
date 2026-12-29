@@ -1,6 +1,7 @@
 import { providerGuards, providerUI, providerRestore } from "./providers.mjs";
 import { companion } from "./companion.mjs";
 import { inference } from "./inference.mjs";
+import { appleModel } from "./apple.mjs";
 import { replacement, tryUpdate, confirmUpdate } from "./offline.mjs";
 import { macPorts } from "./mac-ports.mjs";
 import { thinking } from "./thinking.mjs";
@@ -325,6 +326,9 @@ try {
     }
   }
   if (group("prefs")) {
+    await browser("mac-model", { options: { userAgent: "OpenMindestroMac/0.1.1" } });
+    await appleModel(page);
+    await closeBrowser();
     for (const topic of ["providers", "models"]) {
       await browser("link-" + topic, { start: "/settings/" + topic });
       await firstSettingsLink(page, topic);

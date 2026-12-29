@@ -33,6 +33,7 @@ Chat reads saved workspace records and labels local answers. Check the cited ite
 
 Local models run without a provider. The inference software is part of the offline app. Model files are separate from the offline page cache.
 
+- **Use Apple Intelligence** in the Mac app selects Apple’s on-device model through the Foundation Models framework. Each request starts a new session with the current message and any one note you attach. The model has no tools or access to the rest of the workspace. If it is unavailable, Chat displays the reason. There is no automatic switch to a provider. macOS manages the system model separately from your workspace.
 - The Mac disk image includes a verified 105 MB SmolLM2 starter. It remains inactive until you choose **Use SmolLM2**. This selection reads the file from the local server without contacting a model host.
 
 - The optional source command `pnpm model` contacts Hugging Face and its download servers for one fixed file. It sends no workspace data. The verified file stays beside `server.cjs`. Opening AI models checks availability on loopback with a HEAD request. **Use SmolLM2** reads the file from that local server and verifies it before use.

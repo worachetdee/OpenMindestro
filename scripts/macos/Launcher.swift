@@ -117,7 +117,7 @@ private final class Launcher: NSObject, NSApplicationDelegate, NSWindowDelegate 
     private let server = Server()
     private let ports = WorkspacePorts(defaults: .standard)
     private var workspace: Workspace?
-    private var window: NSWindow?
+    private var window: WorkspaceWindow?
     private var stopping = false
     private var checkingQuit = false
     private var showingFailure = false
@@ -125,20 +125,9 @@ private final class Launcher: NSObject, NSApplicationDelegate, NSWindowDelegate 
                                  "退出 OpenMindestro", "結束 OpenMindestro")
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        let window = NSWindow(contentRect: CGRect(x: 0, y: 0, width: 1240, height: 800),
-                              styleMask: [.titled, .closable, .miniaturizable, .resizable],
-                              backing: .buffered, defer: false)
-        window.title = "OpenMindestro"
-        window.minSize = NSSize(width: 740, height: 520)
-        window.isReleasedWhenClosed = false
-        window.tabbingMode = .disallowed
-        if let screen = window.screen {
-            let visible = screen.visibleFrame
-            window.setContentSize(NSSize(width: min(1240, visible.width - 48),
-                                         height: min(800, visible.height - 80)))
-        }
-        window.center()
+        let window = WorkspaceWindow()
         window.setFrameAutosaveName("Workspace")
+        window.alignButtons()
         window.delegate = self
         self.window = window
         installMenus()
@@ -177,10 +166,12 @@ private final class Launcher: NSObject, NSApplicationDelegate, NSWindowDelegate 
         workspace.onFailure = { [weak self] in self?.loadFailed() }
         ports.prefer(port)
         installMenus()
-        window.contentView = workspace.view
-        window.makeFirstResponder(workspace.view)
+        window.install(workspace)
         workspace.load()
     }
+
+    func windowDidResize(_ notification: Notification) { window?.alignButtons() }
+    func windowDidExitFullScreen(_ notification: Notification) { window?.alignButtons() }
 
     private func installMenus() {
         let main = NSMenu()
@@ -268,7 +259,7 @@ private final class Launcher: NSObject, NSApplicationDelegate, NSWindowDelegate 
 
     @objc private func zoom(_ sender: NSMenuItem) {
         guard let view = workspace?.view else { return }
-        view.pageZoom = sender.tag == 0 ? 1 : max(0.6, min(2, view.pageZoom + CGFloat(sender.tag) / 10))
+        workspace?.setZoom(sender.tag == 0 ? 1 : view.pageZoom + CGFloat(sender.tag) / 10)
     }
 
     // Never navigate to an old port. The next launch must bind it first.

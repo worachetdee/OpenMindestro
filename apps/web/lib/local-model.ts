@@ -3,9 +3,11 @@ import { useSyncExternalStore } from "react";
 import { releaseProvider, useProviders } from "./providers";
 import { viewSettings } from "./view-settings";
 import { ModelError, writeHere } from "./browser-writing";
+import { writeWithApple } from "./apple-model";
+import { macVersion } from "./runtime";
 import type { CorpusNote } from "./corpus";
 
-export type Mode = "workspace" | "browser" | "file";
+export type Mode = "workspace" | "browser" | "file" | "apple";
 const MODE = "om-assistant-mode";
 const CHANGED = "om:assistant-mode";
 const modelName = "om-inference-v1";
@@ -16,6 +18,7 @@ const starterPath = "/local-ai/starter.gguf";
 const starterDigest = "2e8040ceae7815abe0dcb3540b9995eaa1fa0d2ca9e797d0a635ae4433c68c2d";
 const mode = (): Mode => {
   const value = viewSettings.getItem(MODE);
+  if (value === "apple" && macVersion) return value;
   return value === "browser" || value === "file" ? value : "workspace";
 };
 const watch = (update: () => void) => {
@@ -231,7 +234,7 @@ export async function modelReply(
   const signal = AbortSignal.any([cancel, AbortSignal.timeout(180000)]);
   const input = writingInput(question, note);
   if (input.length > 32000) throw new ModelError("tooLong");
-  const generate = selected === "browser" ? writeHere : writeWithFile;
+  const generate = { browser: writeHere, file: writeWithFile, apple: writeWithApple }[selected];
   try {
     const body = (await generate(input, signal, partial)).trim();
     signal.throwIfAborted();

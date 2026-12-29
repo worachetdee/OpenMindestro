@@ -81,7 +81,7 @@ PLIST
   codesign --force "${sign[@]}" --options runtime --identifier "$bundle.server" \
     --entitlements "$work/$arch.plist" "$work/server-$arch"
   xcrun swiftc -O -swift-version 5 -target "$arch-apple-macos13.0" \
-    scripts/macos/Launcher.swift scripts/macos/Workspace.swift -o "$work/launch-$arch"
+    scripts/macos/{Launcher,Workspace,WorkspaceWindow,AppleModel}.swift -o "$work/launch-$arch"
 done
 xcrun lipo -create "$work/server-arm64" "$work/server-x86_64" -output "$contents/Helpers/server"
 xcrun lipo -create "$work/launch-arm64" "$work/launch-x86_64" -output "$contents/MacOS/OpenMindestro"

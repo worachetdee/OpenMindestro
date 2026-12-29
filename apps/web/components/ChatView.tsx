@@ -220,7 +220,9 @@ function ChatSurface({
   const model = mode !== "workspace";
   const { active: api, saved } = useProviders();
   const provider = api && PROVIDERS[api.provider].label;
-  const recipient = provider ? k("sendTo", { provider }) : w("localOnly");
+  const recipient = provider
+    ? k("sendTo", { provider })
+    : mode === "apple" ? "Apple Intelligence" : w("localOnly");
   const [review, setReview] = useState<{
     selection: Selection;
     noteId: string;
@@ -237,7 +239,7 @@ function ChatSurface({
     if (!model) setNoteId("");
     setReview(undefined);
     setError("");
-  }, [model, api]);
+  }, [model, mode, api]);
   const operation = useRef<AbortController | null>(null),
     generation = useRef(0);
   const input = useRef<HTMLTextAreaElement>(null),
@@ -746,6 +748,7 @@ function ChatSurface({
               <Button
                 data-chat-setup-ai
                 data-chat-model={mode}
+                title={mode === "apple" ? recipient : undefined}
                 className="@max-[18rem]:px-1"
                 variant={model ? "quiet" : started || text.trim() ? "secondary" : "primary"}
                 size="small"

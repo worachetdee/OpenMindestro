@@ -104,9 +104,24 @@ export function Onboarding() {
       >
         <div data-setup-overview className="contents">
           <header className="h-10 shrink-0" />
-          <div className="mb-1 flex shrink-0 items-center gap-2 border-t-4 border-ink pt-1.5 text-sm font-medium sm:mb-2">
-            {t("importStep")}
-          </div>
+          <ol className="mb-1 grid shrink-0 grid-cols-2 gap-3 sm:mb-2">
+            {(["importStep", "reviewTitle"] as const).map((step, index) => {
+              const current = index === (selection ? 1 : 0);
+              return (
+                <li key={step} aria-current={current ? "step" : undefined} className="min-w-0">
+                  <div
+                    aria-hidden
+                    className={`mb-1.5 h-1 rounded-full transition-colors duration-200 motion-reduce:transition-none ${index === 0 || selection ? "bg-ink" : "bg-line"}`}
+                  />
+                  <span
+                    className={`block break-words text-sm leading-5 ${current ? "font-medium text-ink" : "text-ink-2"}`}
+                  >
+                    {t(step)}
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
           {folded && intro}
           {folded && !selection && storage}
         </div>
@@ -144,7 +159,12 @@ export function Onboarding() {
         </div>
         <footer className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
           {!selection && mode !== "memory" && (
-            <Button size="large" variant="quiet" data-setup-restore onClick={() => setRestore(true)}>
+            <Button
+              size="large"
+              variant="quiet"
+              data-setup-restore
+              onClick={() => setRestore(true)}
+            >
               {t("restoreAction")}
             </Button>
           )}

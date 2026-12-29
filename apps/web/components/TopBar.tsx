@@ -45,7 +45,7 @@ function TopBarRow({ compact }: { compact: boolean }) {
       >
         <PixelIcon name="panel" />
       </button>
-      <span className="flex-1" />
+      <span data-window-drag className="flex-1" />
       <WorkspaceActivity />
       <BellMenu />
 

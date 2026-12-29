@@ -4,7 +4,7 @@ OpenMindestro serves one web workspace on IPv4 loopback. The terminal address is
 
 ## Browser and server
 
-The [Mac download](MACOS.md) displays the same build in a dedicated AppKit window. A persistent WKWebView keeps app data separate from other browsers. The wrapper is limited to the local server, window, menus, file dialogs, exports, printing and links. Navigation is restricted to the origin reported by its own child server. The terminal server still prints the address for browser use.
+The [Mac download](MACOS.md) displays the same build in a dedicated AppKit window. A persistent WKWebView keeps app data separate from other browsers. The Mac code handles the local server, window, menus, file dialogs, exports, printing, links and optional Apple Intelligence. Only the workspace’s main frame at the expected origin can request model status, submit a single bounded prompt or cancel it. This adds no HTTP endpoint. Navigation is restricted to the origin reported by its own child server. The terminal server still prints the address for browser use.
 
 `apps/web/server.cjs` binds IPv4 loopback. It rejects a mismatched Host or Origin. Static routes accept only GET and HEAD without bodies. The single POST route, `/api/ai`, requires same-origin JSON, an explicit client header, a bounded body and a known provider action. It serves an explicit static file inventory, known page routes, two build checks and an optional verified model file. The server cannot read the browser's notes database. The terminal server reports a busy port. The Mac app requests an OS-assigned port on a conflict and remembers the working address. Each origin has separate browser storage.
 
@@ -15,7 +15,7 @@ SQLite runs in a worker, using browser storage. Imported files, exports and prot
 ## What Chat can do
 
 - Workspace lookups use saved local data. Opening time slots, reminders, Review, Sparks and scheduling need no model. A proposed task edit carries the note version, previous value and prospective value. Approval and undo check the saved state before applying changes.
-- Local text generation uses one GGUF file or the browser’s own on-device language model. The editor wand selects a note. The user sends the prompt. Generated text has no write or tool authority. Saving a reply creates a separate note on request.
+- Local text generation uses one GGUF file, the browser’s own on-device language model or Apple Intelligence in the Mac app. The editor wand selects a note. The user sends the prompt. Generated text has no write or tool authority. Saving a reply creates a separate note on request.
 - Optional personal API keys let Chat use OpenAI, Claude, Grok or DeepSeek. A key lives in memory on the current page. The local server contacts a provider only when the user requests models, tests a key or sends a prompt. Attaching a note requires confirmation before provider use.
 - The app has no automatic model download. The Mac image includes the optional starter that `pnpm model` prepares for source users. Only choosing it loads a copy into local workspace storage. A browser-managed model may require the user to start a download through the browser. See [Privacy and storage](../PRIVACY.md).
 

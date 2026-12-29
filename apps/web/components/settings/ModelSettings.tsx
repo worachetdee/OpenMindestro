@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { useT } from "@/lib/i18n";
+import { useLang, useT } from "@/lib/i18n";
+import { macVersion } from "@/lib/runtime";
+import { appleStatus, type AppleStatus } from "@/lib/apple-model";
 import { useRouter } from "@/lib/router";
 import { useTwoStep } from "@/lib/useTwoStep";
 import { useActiveApps } from "@/lib/apps";
@@ -22,6 +24,7 @@ import { Button } from "../ui/Button";
 import { SettingsGroup as Group } from "./SettingsGroup";
 
 export function ModelSettings() {
+  const lang = useLang();
   const k = useT(KEYS);
   const t = useT(AI),
     chat = useT(CHAT);
@@ -32,6 +35,22 @@ export function ModelSettings() {
   const [file, setFile] = useState<Awaited<ReturnType<typeof modelInfo>>>();
   const [starter, offer] = useState<boolean>();
   const [support, setSupport] = useState<Awaited<ReturnType<typeof browserStatus>>>();
+  const [apple, setApple] = useState<AppleStatus>();
+  const [refresh, recheck] = useState(0);
+  useEffect(() => {
+    if (!macVersion) return;
+    let current = true;
+    const sync = async () => {
+      const state = await appleStatus();
+      if (current) setApple(state);
+    };
+    void sync();
+    window.addEventListener("focus", sync);
+    return () => {
+      current = false;
+      window.removeEventListener("focus", sync);
+    };
+  }, [refresh]);
   const [busy, setBusy] = useState(false),
     [progress, setProgress] = useState<number>();
   const [error, setError] = useState<ModelError["code"]>();
@@ -98,16 +117,24 @@ export function ModelSettings() {
       setSupport("available");
       selectMode("browser");
     });
-  const use = (choice: "workspace" | "file") => {
+  const use = (choice: "workspace" | "file" | "apple") => {
     erase.disarm();
     setError(undefined);
     selectMode(choice);
   };
-  const ready = (mode === "file" && !!file) || (mode === "browser" && support === "available");
+  const appleReady = apple?.status === "available";
+  const ready =
+    (mode === "apple" && appleReady) ||
+    (mode === "file" && !!file) ||
+    (mode === "browser" && support === "available");
   const missing =
-    (mode === "file" && file === null) || (mode === "browser" && !!support && support !== "available");
+    (mode === "file" && file === null) ||
+    (mode === "browser" && !!support && support !== "available");
   const on = (
-    <span className="flex items-center gap-1 text-xs font-medium text-ink-2" data-model-selected={mode}>
+    <span
+      className="flex items-center gap-1 text-xs font-medium text-ink-2"
+      data-model-selected={mode}
+    >
       {t("active")}
     </span>
   );
@@ -166,13 +193,56 @@ export function ModelSettings() {
             {t(error ?? "unavailable")}
           </p>
         )}
+        {macVersion && (
+          <div
+            data-apple-status={apple?.status ?? "checking"}
+            className="flex flex-wrap items-center gap-3 border-b border-line py-3"
+          >
+            <div className="min-w-[min(100%,12rem)] flex-1">
+              <h3 className="font-medium">Apple Intelligence</h3>
+              <p role="status" className="mt-1 text-xs leading-5 text-ink-2">
+                {!apple
+                  ? t("loading")
+                  : t(apple.status === "available" ? "appleReady" : apple.status)}
+              </p>
+              {appleReady &&
+                apple.languages.length > 0 &&
+                !apple.languages.includes(lang === "zht" ? "zh" : lang) && (
+                  <p className="mt-1 text-xs leading-5 text-ink-2">{t("appleLanguage")}</p>
+                )}
+            </div>
+            {appleReady ? (
+              mode === "apple" ? (
+                on
+              ) : (
+                <Button
+                  data-use-apple
+                  variant="primary"
+                  disabled={busy}
+                  onClick={() => use("apple")}
+                >
+                  {t("appleUse")}
+                </Button>
+              )
+            ) : apple && apple.status !== "appleDevice" && apple.status !== "appleOS" ? (
+              <Button data-apple-refresh disabled={busy} onClick={() => recheck((i) => i + 1)}>
+                {t("appleRefresh")}
+              </Button>
+            ) : null}
+          </div>
+        )}
         {starter && file === null && (
           <div className="flex flex-wrap items-center gap-3 border-b border-line py-3">
             <div className="min-w-[min(100%,12rem)] flex-1">
               <h3 className="font-medium">SmolLM2 135M Instruct</h3>
               <p className="mt-1 text-xs leading-5 text-ink-2">{t("starter")}</p>
             </div>
-            <Button data-use-starter variant="primary" disabled={busy} onClick={() => load()}>
+            <Button
+              data-use-starter
+              variant={appleReady ? "secondary" : "primary"}
+              disabled={busy}
+              onClick={() => load()}
+            >
               {t("start")}
             </Button>
           </div>
@@ -230,31 +300,33 @@ export function ModelSettings() {
             )}
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-3 border-b border-line py-2 pb-4">
-          <div className="min-w-[min(100%,13rem)] flex-1">
-            <h3 className="font-medium">{chat("browser")}</h3>
-            <p className="mt-1 text-xs leading-5 text-ink-2">
-              {!support
-                ? t("loading")
-                : t(
-                    support === "available"
-                      ? "already"
-                      : support === "unavailable"
-                        ? "noBrowser"
-                        : "downloadDetail",
-                  )}
-            </p>
+        {(!macVersion || (support && support !== "unavailable")) && (
+          <div className="flex flex-wrap items-center gap-3 border-b border-line py-2 pb-4">
+            <div className="min-w-[min(100%,13rem)] flex-1">
+              <h3 className="font-medium">{chat("browser")}</h3>
+              <p className="mt-1 text-xs leading-5 text-ink-2">
+                {!support
+                  ? t("loading")
+                  : t(
+                      support === "available"
+                        ? "already"
+                        : support === "unavailable"
+                          ? "noBrowser"
+                          : "downloadDetail",
+                    )}
+              </p>
+            </div>
+            {support &&
+              support !== "unavailable" &&
+              (support === "available" && mode === "browser" ? (
+                on
+              ) : (
+                <Button data-use-browser={support} disabled={busy} onClick={useBrowser}>
+                  {t(support === "available" ? "run" : "download")}
+                </Button>
+              ))}
           </div>
-          {support &&
-            support !== "unavailable" &&
-            (support === "available" && mode === "browser" ? (
-              on
-            ) : (
-              <Button data-use-browser={support} disabled={busy} onClick={useBrowser}>
-                {t(support === "available" ? "run" : "download")}
-              </Button>
-            ))}
-        </div>
+        )}
         <div className="flex flex-wrap items-center gap-3 py-2">
           <p className="min-w-[min(100%,12rem)] flex-1 text-xs leading-5 text-ink-2">
             {t("toolsDetail")}

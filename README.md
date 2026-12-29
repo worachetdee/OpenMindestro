@@ -85,7 +85,8 @@ In the Lantern Walk example, the studio invoice is due today. Ask “Move the in
 
 For writing, summaries and questions about a specific note, choose an on-device model in **Settings → AI models** in the open workspace.
 
-- **Mac download.** In **AI models**, choose **Use SmolLM2**, then **Open Chat**. The included 105 MB starter runs on your Mac. Selecting it copies the model into this workspace’s local storage.
+- **Apple Intelligence in the Mac app.** On a supported Mac with macOS 26 or later, choose **Use Apple Intelligence → Open Chat**. You can ask about a note without a key or a separate model file. If the model is unavailable, the first row explains why. Check **System Settings → Apple Intelligence & Siri**, then choose **Check again** when the model is ready.
+- **Starter model in the Mac app.** Choose **Use SmolLM2**, then **Open Chat**. The included 105 MB starter runs on your Mac. Selecting it copies the model into this workspace’s local storage.
 - **Starter model from source.** Run `pnpm model` once in the source root. This optional command uses the internet to download and verify the same English model. Reopen AI models and select **Use SmolLM2**, then **Open Chat**.
 - **Local file.** Choose **Choose GGUF file** and select a trusted, single-file chat model with an embedded chat template. One example is [SmolLM2 135M Instruct Q4_K_M](https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF/blob/09816acd5d99df7be770d85ea30822623dab342c/SmolLM2-135M-Instruct-Q4_K_M.gguf). Save the file on your device first. This path works with the prebuilt web folder too.
 - **Browser model.** When supported, use a model your browser manages. A browser download can require several GB and starts only when you choose it.

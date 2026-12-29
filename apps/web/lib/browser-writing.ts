@@ -1,3 +1,5 @@
+import type { AppleError } from "./apple-model";
+
 // Browser-managed models can require a download. Only the explicit
 // setup action may initiate it. Ordinary chat checks availability first.
 type Status = "available" | "downloadable" | "downloading" | "unavailable";
@@ -77,7 +79,9 @@ export async function writeHere(
 }
 
 export class ModelError extends Error {
-  constructor(public code: "unavailable" | "tooLong" | "invalid" | "stopped" | "storage" | "failed") {
+  constructor(
+    public code: AppleError | "unavailable" | "tooLong" | "invalid" | "stopped" | "storage" | "failed",
+  ) {
     super(code);
   }
 }

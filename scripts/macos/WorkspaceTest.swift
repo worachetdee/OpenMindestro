@@ -10,6 +10,7 @@ private enum WorkspaceTest {
     static let body = "Tuesday morning • 火曜日 • เช้าวันอังคาร"
     static var password = ""
     static var handedOff = false
+    static let window = WorkspaceWindow()
 
     static func main() async {
         NSApplication.shared.setActivationPolicy(.prohibited)
@@ -32,6 +33,7 @@ private enum WorkspaceTest {
             case "export": try await export(port, id, file)
             case "restore": try await restore(port, id, file)
             case "model": try await model(port, id)
+            case "apple": try await apple(port, id)
             default: throw Failure(reason: "Unknown test")
             }
             guard !handedOff, !NSApp.windows.contains(where: { $0.isVisible }) else {
@@ -53,7 +55,7 @@ private enum WorkspaceTest {
         let secret = "local-test-" + UUID().uuidString
         do {
             for (test, store) in [("write", first), ("export", first), ("restore", second),
-                                  ("model", second)] {
+                                  ("model", second), ("apple", first)] {
                 let child = Process()
                 child.executableURL = URL(fileURLWithPath: arguments[0])
                 child.arguments = [String(port), test, store.uuidString, file.path, secret]
@@ -83,14 +85,20 @@ private enum WorkspaceTest {
         let workspace = Workspace(port: port, storage: WKWebsiteDataStore(forIdentifier: id))
         workspace.openLink = { _ in handedOff = true }
         workspace.chooseExport = { _, _, reply in reply(nil) }
+        window.install(workspace)
         workspace.load()
         return workspace
     }
 
     static func write(_ port: UInt16, _ id: UUID) async throws {
         let w = open(port, id)
+        try await w.wait("document.querySelector('[data-onboarding-next]')")
+        try await w.wait("document.documentElement.dataset.shell === 'mac'")
+        try await w.wait("document.querySelector('[data-onboarding-header-node]').getBoundingClientRect().top === 0")
+        try checkWindow(w)
         try await w.click("onboarding-next")
         try await w.wait("document.querySelector('.tiptap[contenteditable=true]')")
+        try await checkHeader(w)
         try await w.run("""
             const editor = document.querySelector('.tiptap[contenteditable=true]');
             editor.focus();
@@ -107,6 +115,116 @@ private enum WorkspaceTest {
         print("PASS first launch and immediate save before quitting")
     }
 
+    static func checkWindow(_ w: Workspace) throws {
+        guard !window.isVisible, !NSApp.isActive,
+              window.styleMask.contains(.fullSizeContentView),
+              window.titleVisibility == .hidden, window.titlebarAppearsTransparent,
+              window.titlebarSeparatorStyle == .none, window.frame.size == w.view.frame.size,
+              window.contentView?.bounds == w.view.frame else {
+            throw Failure(reason: "Window does not cover the title area")
+        }
+        for (i, kind) in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton].enumerated() {
+            guard let button = window.standardWindowButton(kind) else { throw Failure(reason: "Window button") }
+            let rect = button.convert(button.bounds, to: nil)
+            guard abs(window.frame.height - rect.midY - 20) <= 0.5,
+                  abs(rect.minX - (16 + 21 * CGFloat(i))) <= 0.5, rect.maxX < 80 else {
+                throw Failure(reason: "Window control \(i) at \(rect) in \(window.frame)")
+            }
+        }
+    }
+
+    static func checkHeader(_ w: Workspace) async throws {
+        for size in [WorkspaceWindow.minimumSize, WorkspaceWindow.initialSize] {
+            window.setContentSize(size)
+            window.alignButtons()
+            try await w.wait("innerWidth === \(Int(size.width)) && innerHeight === \(Int(size.height))")
+            try await w.wait("""
+                (() => {
+                  const header = document.querySelector('[data-topbar]').getBoundingClientRect();
+                  const toggle = document.querySelector('[data-toggle-notes]').getBoundingClientRect();
+                  return header.top === 0 && header.height === 40 && toggle.x === 90;
+                })()
+                """)
+            try checkWindow(w)
+            try await checkDrag(w, active: true)
+        }
+        for scale: CGFloat in [0.6, 1.25, 2, 1] {
+            w.setZoom(scale)
+            try await w.wait("""
+                (() => {
+                  const toggle = document.querySelector('[data-toggle-notes]').getBoundingClientRect();
+                  const app = document.querySelector('[data-app-shell]');
+                  return toggle.width > 0 ? Math.abs(toggle.left * \(scale) - 90) < 1
+                    : parseFloat(getComputedStyle(app).paddingTop) * \(scale) >= 39;
+                })()
+                """)
+        }
+        try await w.wait("!document.documentElement.hasAttribute('data-compact-ui')")
+        try await checkDrag(w, active: true)
+        print("PASS header drag and click targets, zoom from 60% to 200%")
+        print("PASS single full-height Mac view, hidden title, native controls and 90 pt inset at both sizes")
+    }
+
+    static func checkDrag(_ w: Workspace, active: Bool) async throws {
+        guard let host = window.contentView else { throw Failure(reason: "Missing host") }
+        for _ in 0..<50 {
+            let hit = { (x: CGFloat) in host.hitTest(NSPoint(x: x, y: host.bounds.height - 20)) }
+            if let area = host.subviews.last, area !== w.view, area.isHidden == !active,
+               (hit(host.bounds.midX) === area) == active,
+               hit(101)?.isDescendant(of: w.view) == true,
+               hit(host.bounds.width - 28)?.isDescendant(of: w.view) == true { return }
+            try await Task.sleep(nanoseconds: 40_000_000)
+        }
+        throw Failure(reason: "Drag region or click targets incorrect. Header active \(active), frame \(String(describing: host.subviews.last?.frame))")
+    }
+
+    static func apple(_ port: UInt16, _ id: UUID) async throws {
+        let w = open(port, id)
+        try await w.saved()
+        try await w.click("chat-launcher")
+        try await w.fill("chat-input", "What is the capital city of Japan? Reply with the city name.")
+        try await w.click("chat-setup-ai")
+        let status = AppleModel.status()
+        try await w.wait("document.querySelector('[data-apple-status=\"\(status)\"]')")
+        guard status == "available" else {
+            try await w.wait("!document.querySelector('[data-use-apple]') && document.querySelector('[data-choose-file]')")
+            print("PASS unavailable Apple Intelligence reason \(status) with local file option")
+            return
+        }
+        try await w.click("use-apple")
+        try await w.click("model-open-chat")
+        try await w.wait("document.querySelector('[data-chat-model=\"apple\"]')")
+        try await w.click("chat-api")
+        try await w.fill("api-key", "fixture-openai-local")
+        try await w.click("api-use")
+        try await w.click("api-open-chat")
+        try await w.wait("document.querySelector('[data-chat-model=\"api\"]')")
+        try await w.click("chat-setup-ai")
+        try await w.wait("document.querySelector('[data-chat-model=\"apple\"]')")
+        try await w.click("chat-send")
+        try await w.wait("document.querySelector('[data-chat-via=\"model\"]')", seconds: 120)
+        try await w.wait("document.querySelector('[data-chat-msg=\"assistant\"]')?.textContent.includes('Tokyo')")
+        try await w.click("chat-attach")
+        try await w.click("chat-note")
+        try await w.fill("chat-input", "What day of the week is in the English part of this note? Only the English day name.")
+        try await w.click("chat-send")
+        try await w.wait("document.querySelectorAll('[data-chat-via=\"model\"]').length === 2", seconds: 120)
+        try await w.wait("document.querySelectorAll('[data-chat-msg=\"assistant\"]')[1]?.textContent.includes('Tuesday')")
+        try await w.wait("document.querySelector('[data-chat-source]') && !document.querySelector('[data-change-approve]')")
+        try await w.fill("chat-input", "Write a story about a seaside lighthouse and its keeper.")
+        try await w.click("chat-send")
+        try await w.wait("document.querySelector('[data-model-stream]')")
+        try await w.click("chat-send")
+        try await w.wait("document.querySelector('[data-chat-view] [role=alert]')?.textContent.includes('stopped')")
+        try await w.wait("document.querySelector('[data-chat-input]').value.includes('lighthouse')")
+        try await w.fill("chat-input", "What is on my plate today?")
+        try await w.click("chat-send")
+        try await w.wait("document.querySelector('[data-chat-via=\"local\"]')")
+        try await w.wait("document.querySelectorAll('[data-chat-via=\"model\"]').length === 2")
+        print("PASS Stop keeps the draft and the agenda stays in workspace tools with Apple selected")
+        print("PASS on-device Apple Intelligence in Chat, provider round trip and answer from attached note")
+    }
+
     static func export(_ port: UInt16, _ id: UUID, _ file: URL) async throws {
         let w = open(port, id)
         try await w.saved()
@@ -120,6 +238,7 @@ private enum WorkspaceTest {
         try await w.wait("!location.pathname.startsWith('/settings')")
         w.perform(.settings, viaKey: false)
         try await w.click("settings-tab=\"help\"")
+        try await checkDrag(w, active: false)
         try await w.run("localStorage.removeItem('om-shortcuts')")
         try await w.wait("document.querySelector('[data-build-id]')?.textContent.includes('macOS')")
         try await w.wait("document.querySelectorAll('[data-creator] a').length === 3")

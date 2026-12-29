@@ -6,6 +6,18 @@
   overflow: hidden;
 }
 
+/* The Mac window uses this row for its standard window controls and drag area. */
+html[data-shell="mac"] header[data-topbar] {
+  padding-left: var(--mac-controls, 90px);
+  min-height: max(2.5rem, var(--mac-header, 40px));
+}
+html[data-shell="mac"][data-compact-ui] [data-app-shell] {
+  padding-top: var(--mac-header, 40px);
+}
+html[data-shell="mac"][data-compact-ui] [data-onboarding] > [role="dialog"] {
+  padding-top: var(--mac-header, 40px);
+}
+
 .om-form {
   display: flex;
   flex-direction: column;

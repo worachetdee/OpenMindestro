@@ -35,6 +35,13 @@ assert.ok(!meta.LSUIElement && !meta.LSBackgroundOnly);
 assert.equal(meta.NSPrincipalClass, "NSApplication");
 assert.deepEqual(meta.NSAppTransportSecurity, { NSAllowsLocalNetworking: true });
 assert.match(run("otool", "-L", binary), /WebKit\.framework/);
+for (const arch of ["arm64", "x86_64"]) {
+  assert.match(
+    run("otool", "-arch", arch, "-l", binary),
+    /cmd LC_LOAD_WEAK_DYLIB\s+cmdsize \d+\s+name [^\n]*\/FoundationModels\.framework\//,
+    "Older macOS versions must be able to launch without Foundation Models",
+  );
+}
 run("codesign", "--verify", "--deep", "--strict", "--all-architectures", app);
 for (const tool of [binary, helper]) {
   assert.deepEqual(run("lipo", "-archs", tool).trim().split(/\s+/).sort(), ["arm64", "x86_64"]);
@@ -167,6 +174,8 @@ if (flag === "--serve" || flag === "--workspace") {
         "-swift-version", "5",
         "-target", cpu + "-apple-macos14.0",
         checkedFile("scripts/macos/Workspace.swift"),
+        checkedFile("scripts/macos/WorkspaceWindow.swift"),
+        checkedFile("scripts/macos/AppleModel.swift"),
         checkedFile("scripts/macos/WorkspaceTest.swift"),
         "-o", test,
       ], { stdio: "inherit" });

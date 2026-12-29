@@ -9,6 +9,7 @@ final class Workspace: NSObject, WKNavigationDelegate, WKUIDelegate, WKDownloadD
     let view: WKWebView
     private var exports: [ObjectIdentifier: Export] = [:]
     var hasExports: Bool { !exports.isEmpty }
+    private(set) var appleModel: AppleModel?
     var onFailure: (() -> Void)?
     var openLink: (URL) -> Void = { NSWorkspace.shared.open($0) }
     var chooseExport: (NSWindow?, String, @escaping (URL?) -> Void) -> Void = { window, name, reply in
@@ -28,6 +29,11 @@ final class Workspace: NSObject, WKNavigationDelegate, WKUIDelegate, WKDownloadD
         configuration.preferences.javaScriptCanOpenWindowsAutomatically = false
         // WKWebView has no macOS delegate for window.print(). Only the main
         // document can request Apple's print panel. No paths or code cross it.
+        let header = HeaderLayout()
+        header.install(in: configuration.userContentController)
+        let apple = AppleModel()
+        configuration.userContentController.addScriptMessageHandler(apple, contentWorld: .page,
+                                                                     name: "appleIntelligence")
         let printing = PrintRequest()
         configuration.userContentController.add(printing, name: "printNote")
         configuration.userContentController.addUserScript(WKUserScript(
@@ -37,6 +43,9 @@ final class Workspace: NSObject, WKNavigationDelegate, WKUIDelegate, WKDownloadD
                          configuration: configuration)
         super.init()
         printing.workspace = self
+        apple.workspace = self
+        header.workspace = self
+        appleModel = apple
         view.navigationDelegate = self
         view.uiDelegate = self
         view.allowsBackForwardNavigationGestures = true
@@ -46,6 +55,27 @@ final class Workspace: NSObject, WKNavigationDelegate, WKUIDelegate, WKDownloadD
 
     func load() {
         view.load(URLRequest(url: origin, cachePolicy: .reloadIgnoringLocalCacheData))
+    }
+
+    // Window buttons stay the same size in points even when the web page zooms.
+    func setZoom(_ factor: CGFloat) {
+        let scale = max(0.6, min(2, factor))
+        view.pageZoom = scale
+        view.evaluateJavaScript("""
+            document.documentElement.style.setProperty('--mac-controls', '\(90 / scale)px');
+            document.documentElement.style.setProperty('--mac-header', '\(40 / scale)px');
+            """)
+    }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        if webView.pageZoom != 1 { setZoom(webView.pageZoom) }
+    }
+
+    func accepts(_ message: WKScriptMessage) -> Bool {
+        let frame = message.frameInfo
+        return message.webView === view && frame.isMainFrame &&
+            frame.securityOrigin.protocol == origin.scheme && frame.securityOrigin.host == origin.host &&
+            frame.securityOrigin.port == origin.port && owns(view.url) && owns(frame.request.url)
     }
 
     func owns(_ url: URL?) -> Bool {
@@ -83,7 +113,14 @@ final class Workspace: NSObject, WKNavigationDelegate, WKUIDelegate, WKDownloadD
         if (error as NSError).code != NSURLErrorCancelled && webView.url == nil { onFailure?() }
     }
 
-    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { onFailure?() }
+    func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+        appleModel?.cancel()
+    }
+
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        appleModel?.cancel()
+        onFailure?()
+    }
 
     func webView(_ webView: WKWebView, runOpenPanelWith parameters: WKOpenPanelParameters,
                  initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping ([URL]?) -> Void) {
@@ -159,7 +196,7 @@ final class Workspace: NSObject, WKNavigationDelegate, WKUIDelegate, WKDownloadD
         func userContentController(_ userContentController: WKUserContentController,
                                    didReceive message: WKScriptMessage) {
             guard message.frameInfo.isMainFrame, let workspace,
-                  workspace.owns(message.frameInfo.request.url) else { return }
+                  workspace.accepts(message) else { return }
             workspace.printNote()
         }
     }

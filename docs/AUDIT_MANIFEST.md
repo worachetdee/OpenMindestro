@@ -12,7 +12,7 @@ The executable source of truth for a portable package is `scripts/package.mjs`. 
 | `apps/web/scripts` | SQLite preparation, deterministic client inventory, browser-only inference adapter and offline manifest. |
 | `apps/web/fonts` and `notices` | Local WOFF2 files, SIL Open Font License texts, license inventory and runtime credits. |
 | `scripts` and `tests` | Packaging, validation, optional model setup and isolated browser journeys with synthetic workspaces. |
-| `scripts/macos` | AppKit window, WebKit navigation and file transfer, universal Node runtime packaging, Finder layout and signed package validation. No private signing material or built images belong in Git. |
+| `scripts/macos` | AppKit window, WebKit navigation and file transfer, main-frame and origin checks for Apple Intelligence, universal Node runtime packaging, Finder layout and signed package validation. No private signing material or built images belong in Git. |
 | Root and `docs` | Project metadata, lockfile, license, contribution and safety policies, verification and usage guides. |
 
 ## Checks
@@ -26,6 +26,6 @@ The executable source of truth for a portable package is `scripts/package.mjs`. 
 
 ## Origins and files
 
-The browser app reads same-origin assets. Its service worker caches the UI, fonts, SQLite and inference runtimes. It excludes prompts, user files and weights. The server exposes one optional starter file by a fixed route after checking its digest. A user-selected GGUF goes directly into the browser. The explicit setup command uses a pinned public revision and SHA-256 digest. The browser may manage its own model installation. Opening a web link deliberately leaves the local origin. Optional personal keys reach their provider through the loopback server only after an explicit request. See [Privacy & storage](../PRIVACY.md).
+The browser app reads same-origin assets. Its service worker caches the UI, fonts, SQLite and inference runtimes. It excludes prompts, user files and weights. The server exposes one optional starter file by a fixed route after checking its digest. A user-selected GGUF goes directly into the browser. The explicit setup command uses a pinned public revision and SHA-256 digest. The browser may manage its own model installation. In the Mac app, macOS manages Apple Intelligence. Each prompt goes to a new on-device session with no tools or access to the workspace database. Opening a web link deliberately leaves the local origin. Optional personal keys reach their provider through the loopback server only after an explicit request. See [Privacy & storage](../PRIVACY.md).
 
 See [Third-party notices](../THIRD_PARTY_NOTICES.md) for the exact browser inventory. Review new formats, links, embedded assets, imported data and executable dependencies manually. Automated checks cover specific failure patterns and cannot establish all properties of arbitrary changes.

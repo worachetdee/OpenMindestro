@@ -12,7 +12,7 @@ Run `pnpm verify` after installing packages and the browser test image. [Contrib
 | `thinking` | Local organization, Review, connections, source notes, manual Sparks, project tasks and keeping notes after removing their project. Dropdown spacing, long titles, project suggestions, wiki links, editor menus and Mind search in Chromium, WebKit and Firefox |
 | `calendar` | Dates, board state across restart, overlapping events, available time and follow-up questions |
 | `layout` | Desktop navigation during scans, unread indicators, pinned columns, Calendar alignment, compact keyboard and simulated hinge clearance, themes, Thai fonts, overlays and motion |
-| `prefs` | First-use links to AI models and API keys, local profile, app visibility, shortcuts, languages, threading and a simulated browser model API |
+| `prefs` | First-use links to AI models and API keys, local profile, app visibility, shortcuts, languages, threading and simulated browser and Apple model APIs including unavailability, retries, cancellation and switching providers |
 | `providers` | Same-origin checks, simulated model lists and replies, key testing, model choice, note confirmation, stopping, key removal, local searches in five languages, agenda routing and backup restore |
 | `companion` | Anchored Chat, keyboard dismissal, narrow tool menu, editor wand, fresh note text, one explicit send and expansion without losing a draft |
 | `browsers` and `offline` | Additional browser engines, service worker cache contents, startup without the server and shell replacement |
@@ -25,7 +25,7 @@ Run `pnpm model` once with internet access, then `pnpm test model`. The second c
 
 ## Mac distribution
 
-Follow [Mac packaging and checks](MACOS.md). Verify the tickets on the app and image, the Finder layout, the packaged files and port fallback. Run `--workspace` on macOS 14 or later for isolated storage, backup, API selection and local model checks. In a separate test account, drag the app into Applications, open it offline and confirm the workspace appears in its own window. Check Dock reopening, menus, file and folder import, Save and Print dialogs, and quit with a pending edit. Confirm the browser stays closed until an external link is chosen.
+Follow [Mac packaging and checks](MACOS.md). Verify the tickets on the app and image, the Finder layout, the packaged files and port fallback. Run `--workspace` on macOS 14 or later for window control positions, zoom, isolated storage, backup, API selection, the bundled model and Apple Intelligence. The Apple check exercises real inference when the system model is ready and checks the reported reason otherwise. In a separate test account, drag the app into Applications, open it offline and confirm the workspace appears in its own window. Check Dock reopening, menus, file and folder import, Save and Print dialogs, and quit with a pending edit. Confirm the browser stays closed until an external link is chosen.
 
 ## Manual review
 

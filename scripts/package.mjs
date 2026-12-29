@@ -25,7 +25,7 @@ const trees = [
   ["docs", /^[A-Z_]+\.md$/],
   [
     "scripts",
-    /\.(?:mjs|sh)$|^macos\/(?:(?:Launcher|Workspace|Artwork|WorkspaceTest)\.swift|launcher\.cjs|layout\.py)$/,
+    /\.(?:mjs|sh)$|^macos\/(?:(?:Launcher|Workspace|WorkspaceWindow|AppleModel|Artwork|WorkspaceTest)\.swift|launcher\.cjs|layout\.py)$/,
   ],
   ["tests", /\.(?:mjs|cjs)$/],
   [web + "/app", /\.(?:tsx?|css)$/],
