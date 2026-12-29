@@ -10,7 +10,7 @@ The web implementation lives directly under `apps/web`. This replaces the initia
 - Chat with workspace answers, reviewable task edits and optional generation with an on-device model or personal API key.
 - The loopback server, offline cache, keyboard and responsive layouts, translations, open fonts and icons, tests and notices.
 
-File import and export are the bridge between workspaces. The [Mac launcher](MACOS.md) only starts the local server and opens a browser. Keep the workspace in the web app. There is no hosted edition, external connector, public profile or account system.
+File import and export are the bridge between workspaces. The [Mac app](MACOS.md) shows this same local web workspace in its own WebKit window. Keep the product features in the shared web app. There is no hosted edition, external connector, public profile or account system.
 
 ## Updating the app
 

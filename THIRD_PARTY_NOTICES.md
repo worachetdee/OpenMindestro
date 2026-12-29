@@ -20,6 +20,6 @@ The included file is [SmolLM2-135M-Instruct-Q4_K_M.gguf](https://huggingface.co/
 
 ## Mac distribution
 
-The Mac launcher includes the [Node.js 22.24.0](https://nodejs.org/en/download/archive/v22.24.0) runtime. Its architecture slices are signed for this distribution. The complete Node.js license and bundled dependency notices are in `OpenMindestro.app/Contents/Resources/web/notices/Node-LICENSE.rtf`. The web package, notices, model and Apache license are in that same `web` directory. No browser is bundled.
+The Mac app includes the [Node.js 22.24.0](https://nodejs.org/en/download/archive/v22.24.0) runtime. Its architecture slices are signed for this distribution. The complete Node.js license and bundled dependency notices are in `OpenMindestro.app/Contents/Resources/web/notices/Node-LICENSE.rtf`. The web package, notices, model and Apache license are in that same `web` directory. No browser is bundled.
 
 The source lockfile lists development and verification tools separately from the browser inventory. The Mac packaging script pins two additional build tools, `ds-store` and `mac-alias`, which stay outside the distributed application. The third-party terms apply to their respective components.

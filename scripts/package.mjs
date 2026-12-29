@@ -23,7 +23,10 @@ const legal = /^(?:[a-zA-Z0-9@._+-]+\/)*[a-zA-Z0-9@._+-]+\.(?:txt|md|json)$/;
 const cleanName = /^(?!\.)[a-zA-Z0-9_@.+-]+$/;
 const trees = [
   ["docs", /^[A-Z_]+\.md$/],
-  ["scripts", /\.(?:mjs|sh)$|^macos\/(?:(?:Launcher|Artwork)\.swift|launcher\.cjs|layout\.py)$/],
+  [
+    "scripts",
+    /\.(?:mjs|sh)$|^macos\/(?:(?:Launcher|Workspace|Artwork|WorkspaceTest)\.swift|launcher\.cjs|layout\.py)$/,
+  ],
   ["tests", /\.(?:mjs|cjs)$/],
   [web + "/app", /\.(?:tsx?|css)$/],
   [web + "/components", /\.tsx?$/],

@@ -60,6 +60,13 @@ export const KEYS = {
     zht: "管理金鑰",
   },
   session: {
+    mac: {
+      en: "Keys stay in memory until you reload the workspace or quit OpenMindestro. Backups exclude them.",
+      ja: "キーはワークスペースを再読み込みするかアプリを終了するまでメモリにだけ残ります。バックアップには含まれません。",
+      th: "คีย์อยู่ในหน่วยความจำจนกว่าจะโหลดพื้นที่ทำงานใหม่หรือออกจาก OpenMindestro และไม่รวมอยู่ในไฟล์สำรอง",
+      zh: "密钥仅保留在内存中，重新加载工作区或退出应用后即清除。备份不含密钥。",
+      zht: "金鑰只會保留在記憶體中，重新載入工作區或結束 App 後即清除。備份不含金鑰。",
+    },
     en: "Keys stay in memory until you reload or close this page. Backups exclude them.",
     ja: "キーはメモリにのみ保持され、再読み込みやページを閉じると消えます。バックアップには含まれません。",
     th: "คีย์จะอยู่ในหน่วยความจำจนกว่าจะโหลดหน้านี้ใหม่หรือปิดหน้า และไม่รวมอยู่ในไฟล์สำรอง",

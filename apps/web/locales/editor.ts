@@ -197,6 +197,13 @@ export const EDITOR = {
     zht: "重試儲存",
   },
   recoveryUnavailable: {
+    mac: {
+      en: "Recovery is unavailable. Keep this window open and copy your text.",
+      ja: "復元できません。ウインドウを開いたまま文章をコピーしてください。",
+      th: "กู้คืนไม่ได้ โปรดเปิดหน้าต่างนี้ไว้แล้วคัดลอกข้อความ",
+      zh: "恢复不可用。请保持窗口打开并复制文本。",
+      zht: "無法復原。請保持視窗開啟並複製文字。",
+    },
     en: "Recovery storage is unavailable. Keep this page open and copy your text.",
     ja: "復元用の保存領域を利用できません。このページを開いたままテキストをコピーしてください。",
     th: "พื้นที่กู้คืนใช้งานไม่ได้ โปรดเปิดหน้านี้ไว้และคัดลอกข้อความ",

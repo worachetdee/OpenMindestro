@@ -4,17 +4,17 @@
 
 Use the [GitHub release](https://github.com/worachetdee/OpenMindestro/releases/latest) on an Apple silicon or Intel Mac running macOS 13 or later. Open the DMG, drag **OpenMindestro** to **Applications**, then eject the image. Open the copy in Applications.
 
-The star in the menu bar opens the workspace in your default browser, copies its address or quits the local server. **App by Worachet Deeyai** lists LinkedIn, X and GitHub. The same links appear in **Settings → Help & about** in the web app.
+OpenMindestro opens its own Mac window. Click its Dock icon to reopen a closed window. **⌘N** starts a note, **⌘K** finds notes, **⌘,** opens Settings and **⌘Q** quits. You’ll find **App by Worachet Deeyai** in the OpenMindestro menu and **Settings → Help & about**. Only links you choose, such as LinkedIn, X and GitHub, open in your browser.
 
-Closing a tab leaves the server running. Quitting the server leaves browser storage in place. To update, first [back up your workspace](../BACKUPS.md), let edits finish saving, quit the launcher and replace it in Applications.
+**Moving from v0.1.0 or a browser installation?** The Mac window has separate storage. In your original browser profile, choose **Settings → Data & recovery → Create backup**. Keep the file and password safe. In the empty Mac workspace choose **Restore backup**. Check your notes and attachments before removing anything. See [Backups](../BACKUPS.md) for what transfers.
+
+Closing the window keeps the session running. To update an existing Mac installation, wait for **Saved** and make a backup before replacing the app. The app includes all the files required for offline use.
 
 ## Workspace addresses
 
-The first launch tries `127.0.0.1:47183`. If the port is busy, macOS assigns a free loopback port. The launcher opens only the address reported by its own server. It leaves the existing listener alone. Look in the star menu or **Settings → Help & about** for the active address.
+The first launch tries `127.0.0.1:47183`. If the port is busy, macOS assigns a free local port. OpenMindestro loads only the address its own server reports, leaves other servers alone and remembers that address. Check **Settings → Help & about** for the current address.
 
-The launcher remembers the last address for the next launch. After a conflict, **Address on Next Launch** lists recent ports and the original port. Choosing one changes the preference for next time. Your current workspace stays open. If the selected port is still busy next time, the launcher uses another available port.
-
-Browser storage belongs to the exact address and browser profile. Seeing first-use setup at a new address leaves existing notes, attachments and offline models at their original address. Use the same profile and address to reopen them. To transfer work, [make a backup](../BACKUPS.md) in the original workspace and restore it in the empty one.
+WebKit stores notes, attachments and models separately for each address. An unfamiliar empty workspace can mean the port changed. After a conflict, choose **OpenMindestro → Address on Next Launch** to try a recent port or the original port next time. This keeps the current workspace open. If the selected port stays busy, the app will choose another free one. Keep your original data until you’ve verified a backup in an empty workspace.
 
 The terminal command `pnpm start` keeps its original address. It reports a busy port instead of silently selecting another workspace.
 
@@ -34,11 +34,11 @@ Expect the checksum to match and the image to be accepted. To check an installed
 
 ## What ships
 
-The launcher uses your browser. It opens the workspace only after the server it started reports that it has bound the correct address. A pipe connects the two processes so the server can exit even if the launcher stops unexpectedly. No login item, persistent service or system-wide runtime is installed.
+The app starts one server on IPv4 loopback. A private pipe gives the app its address and lets the server exit when the app quits. There’s no login item, persistent service or system-wide runtime installation.
 
-- `Contents/MacOS/OpenMindestro` is the menu bar launcher. It has no workspace or provider logic.
-- `Contents/Helpers/server` is a universal Node.js runtime. The launcher starts it with a restricted environment, read access to the web directory, native add-ons disabled and no global module search path.
-- `Contents/Resources/web` contains the portable web files, a process lifetime script, the Node.js license and the optional 105 MB English starter model. The [notices](../THIRD_PARTY_NOTICES.md) identify the inputs. **Use SmolLM2** copies the starter to the selected browser profile. No model runs in the launcher.
+- `Contents/MacOS/OpenMindestro` hosts the shared web workspace in a single AppKit window with a persistent WKWebView. The Mac code handles menus, file dialogs, downloads, printing and external links. The editor, storage, Chat and model selection use the same web code as the browser version.
+- `Contents/Helpers/server` is a universal Node.js runtime. The app starts it with a restricted environment, read access to the web directory, native add-ons disabled and no global module search path.
+- `Contents/Resources/web` contains the portable web files, a process lifetime script, the Node.js license and the optional 105 MB English starter model. The [notices](../THIRD_PARTY_NOTICES.md) identify the inputs. **Use SmolLM2** copies the starter into local WebKit storage.
 
 ## Rebuild for local testing
 
@@ -54,13 +54,16 @@ bash scripts/macos/dmg.sh ../mac-test
 
 The build downloads the pinned official [Node.js package](https://nodejs.org/en/download/archive/v22.24.0), verifies its SHA-256 digest and installer signature, and extracts the runtime without running the installer. Two hash-pinned Python wheels create Finder layout metadata in a temporary directory. The default image has a `-local` suffix and an ad hoc signature. It is for testing on the build Mac. No Apple credentials are needed for this step.
 
-The script verifies both binaries and compares the app's files against the checkout before imaging and after remounting. With the disk mounted, run the following command. It works even if port 47183 is busy. It runs without a browser and leaves your address preferences unchanged.
+The script verifies both binaries, the packaged web files, the installer background and the two Finder icon positions after remounting. To check a copy of the app, use the matching checkout and adjust the path as needed.
 
 ```sh
-node scripts/macos/check.mjs /Volumes/OpenMindestro/OpenMindestro.app --serve
+node scripts/macos/check.mjs /Applications/OpenMindestro.app --serve
+node scripts/macos/check.mjs /Applications/OpenMindestro.app --workspace
 ```
 
-The smoke test starts two instances with the same preferred port. It checks separate addresses, same-origin restrictions, the web build, model availability and API input validation, then checks address reuse after restart. Each test server lives only for the duration of its private pipe. Omit `--serve` for file and signature checks alone.
+Omit both flags for file and signature checks. Use `--serve` to check the packaged server, same-origin restrictions, model availability, API input validation, port fallback and address reuse. Each test server lives only for the duration of its private pipe.
+
+On macOS 14 or later, `--workspace` also compiles the WebKit test harness. It uses isolated data stores to create and reopen a multilingual note, export and restore a protected backup, select a dummy API key and run the bundled model. It opens no visible windows and makes no provider requests. The app itself targets macOS 13 and later.
 
 ## Sign a distribution build
 
@@ -70,6 +73,6 @@ Use a Developer ID Application identity and a previously configured `notarytool`
 bash scripts/macos/dmg.sh --release ../mac-release
 ```
 
-The build signs inside out with the hardened runtime and a secure timestamp. Only the Node runtime receives an executable-memory exception for V8. The arm64 slice uses `allow-jit` and the x86_64 slice uses `allow-unsigned-executable-memory`. The launcher receives neither. The app and final compressed disk image each receive their own [Apple notarization ticket](https://developer.apple.com/documentation/security/customizing-the-notarization-workflow) so the copied app retains its ticket.
+The build signs inside out with the hardened runtime and a secure timestamp. Only the Node runtime receives an executable-memory exception for V8. The arm64 slice uses `allow-jit` and the x86_64 slice uses `allow-unsigned-executable-memory`. The window executable receives neither. The app and final compressed disk image each receive their own [Apple notarization ticket](https://developer.apple.com/documentation/security/customizing-the-notarization-workflow) so the copied app retains its ticket.
 
-Before publishing, confirm that both submissions were accepted and that the stapled tickets, signatures, Gatekeeper and server checks passed. Test the copied app offline with a disposable browser profile. Attach only the final DMG and its matching SHA-256 file to the release for the tested commit. Keep submission records private. For signing and distribution details, see [Apple's packaging guide](https://developer.apple.com/documentation/xcode/packaging-mac-software-for-distribution).
+Before publishing, confirm that both submissions were accepted and that the stapled tickets, signatures, Gatekeeper and server checks passed. Test the copied app offline in a separate macOS user account. Attach only the final DMG and its matching SHA-256 file to the release for the tested commit. Keep submission records private. For signing and distribution details, see [Apple's packaging guide](https://developer.apple.com/documentation/xcode/packaging-mac-software-for-distribution).

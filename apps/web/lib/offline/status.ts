@@ -1,8 +1,12 @@
 "use client";
 import { useEffect, useState } from "react";
+import { macVersion } from "@/lib/runtime";
 
 // Access to the worker container itself can be restricted by the browser.
 export function offlineWorker() {
+  // The Mac app ships every asset and starts its own server. Always run
+  // the installed version, even immediately after replacing the app.
+  if (macVersion) return undefined;
   try {
     return navigator.serviceWorker;
   } catch {

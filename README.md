@@ -2,25 +2,24 @@
 
 App by **Worachet Deeyai** · [LinkedIn](https://www.linkedin.com/in/wdeeyai) · [X](https://x.com/worachet) · [GitHub](https://github.com/worachetdee)
 
-Write Markdown, connect notes and plan your day in a browser on your own device. Your work lives in the browser profile you choose. No sign-in, subscription, external service or model is required.
+Write Markdown, connect notes and plan your day in a Mac window or a browser. Your work stays on your device. No account, subscription or AI model is required.
 
 **[Download for Mac](https://github.com/worachetdee/OpenMindestro/releases/download/v0.1.1/OpenMindestro-0.1.1-macOS-universal.dmg)** · [Release notes and checksum](https://github.com/worachetdee/OpenMindestro/releases/tag/v0.1.1) · [Build from source](#run-from-source) · [Local AI](#local-ai-without-a-key) · [API keys](#use-your-own-api-key) · [Backups](#back-up-your-workspace)
 
 ![A river of lanterns in the editor, with recent notes on the left, a checklist and links in the middle, and the Mind map on the right](screenshots/workspace.png)
 
-## Start the local web app
+## Get started
 
 ### On a Mac
 
 The [universal DMG](https://github.com/worachetdee/OpenMindestro/releases/download/v0.1.1/OpenMindestro-0.1.1-macOS-universal.dmg) works on Apple silicon and Intel Macs running macOS 13 or later. It’s signed with Developer ID and notarized by Apple. It includes the local server and an optional English starter model. You can start offline without installing Node.js or pnpm.
 
 1. Open the DMG, drag **OpenMindestro** to **Applications** and eject the disk image.
-2. Open **OpenMindestro** from Applications. The launcher starts a local server and opens its address in your default browser.
-3. Use the star in the menu bar to reopen the workspace, copy the address or quit the server. Closing the tab leaves the server running.
+2. Open **OpenMindestro** from Applications. Your workspace opens in its own window. Click the Dock icon to bring it back after closing the window.
 
-**Already using OpenMindestro?** The Mac app tries its last address first, starting with port 47183. If that port is busy, macOS assigns a free port and the app remembers it. Other servers keep running.
+**Moving from v0.1.0 or the browser?** Your notes stay in the browser where you wrote them. There, choose **Settings → Data & recovery → Create backup**. Open the Mac app and choose **Restore backup** in the empty workspace. [What transfers](BACKUPS.md).
 
-Each browser profile keeps separate notes for each address. If you see an empty workspace, check the address in the star menu. After a port conflict, **Address on Next Launch** lets you choose a previous address to try next time. Use **Copy Address** to open the app in your usual browser profile. [More about switching addresses](docs/MACOS.md#workspace-addresses).
+The Mac app starts its own local server. If its preferred port is busy, it picks a free one and remembers it. Other servers keep running. Each address has separate storage. If a familiar workspace looks empty, check **Settings → Help & about** and [choose a previous address](docs/MACOS.md#workspace-addresses).
 
 ### Run from source
 
@@ -46,7 +45,9 @@ Open **[http://127.0.0.1:47183](http://127.0.0.1:47183)** in a current browser. 
 
 ### Offline use and updates
 
-Leave the server running while the browser saves the offline copy. Check **Settings → Help & about** for the offline build. Once ready, that profile can reopen the app even with the server stopped. To update on Mac, [back up your workspace](#back-up-your-workspace), quit from the menu bar and replace the copy in Applications with the new download. Start the server, load the app and let the new copy finish caching. Save your work and close all OpenMindestro tabs before reopening.
+**Mac app** — The download includes the complete workspace. You can open it offline right away. Before updating, [back up your work](#back-up-your-workspace) and wait for **Saved**. Install the new copy in Applications when you're ready to switch.
+
+**Browser** — Leave the server running while the browser saves the offline copy. Check **Settings → Help & about** for the offline build. Once ready, that profile can reopen the app offline. To update, start the new server, open the same address and let the new copy finish caching. Save your work and close all OpenMindestro tabs before reopening.
 
 ## Your first notes
 
@@ -84,7 +85,7 @@ In the Lantern Walk example, the studio invoice is due today. Ask “Move the in
 
 For writing, summaries and questions about a specific note, choose an on-device model in **Settings → AI models** in the open workspace.
 
-- **Mac download.** In **AI models**, choose **Use SmolLM2**, then **Open Chat**. The included 105 MB starter runs in your browser. The first selection copies it from the local server into the current profile.
+- **Mac download.** In **AI models**, choose **Use SmolLM2**, then **Open Chat**. The included 105 MB starter runs on your Mac. Selecting it copies the model into this workspace’s local storage.
 - **Starter model from source.** Run `pnpm model` once in the source root. This optional command uses the internet to download and verify the same English model. Reopen AI models and select **Use SmolLM2**, then **Open Chat**.
 - **Local file.** Choose **Choose GGUF file** and select a trusted, single-file chat model with an embedded chat template. One example is [SmolLM2 135M Instruct Q4_K_M](https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF/blob/09816acd5d99df7be770d85ea30822623dab342c/SmolLM2-135M-Instruct-Q4_K_M.gguf). Save the file on your device first. This path works with the prebuilt web folder too.
 - **Browser model.** When supported, use a model your browser manages. A browser download can require several GB and starts only when you choose it.
@@ -101,13 +102,13 @@ Type a prompt or attach one note with the paperclip. The wand on a saved note se
 
 With a provider selected, use **Find my notes about …** without an attachment for local search. A title typed on its own is a normal prompt and can go to that provider. **Use local** returns to the previous on-device choice.
 
-Select the provider button in Chat to switch keys or manage them. In Settings, uncheck **Enabled** to take a key out of the chooser or select **Clear key** to remove it. Keys live in memory for this page only. Reloading or closing clears all keys. Never put keys in notes, a configuration file or a bug report. See [Privacy & storage](PRIVACY.md).
+Select the provider button in Chat to switch keys or manage them. In Settings, uncheck **Enabled** to take a key out of the chooser or select **Clear key** to remove it. Keys live in memory for this page only. Reloading the page, closing the browser tab or quitting the Mac app clears all keys. Closing the Mac window keeps the session open. Never put keys in notes, a configuration file or a bug report. See [Privacy & storage](PRIVACY.md).
 
 ## Back up your workspace
 
-**Before changing profiles or clearing site data**, use **Settings → Data & recovery → Create backup**. Clearing this site's data can erase your entire workspace. Copying the web folder alone leaves your notes behind. If you see the temporary storage warning, download your work before closing or reloading.
+**Before switching apps, changing profiles or clearing site data**, use **Settings → Data & recovery → Create backup**. Clearing this site's data can erase your entire workspace. Copying the web folder alone leaves your notes behind. If you see the temporary storage warning, download your work before closing or reloading.
 
-To move work between addresses, make a backup in the original workspace and restore it into an empty one. Check your browser profile and address before importing anything. Never clear site data to fix an empty workspace.
+To move work between addresses, make a backup in the original workspace and restore it into an empty one. Check which app, profile and address you are using before importing anything. Never clear site data to fix an empty workspace.
 
 Read [Privacy & storage](PRIVACY.md), [Backups & file transfer](BACKUPS.md) and [Third-party notices](THIRD_PARTY_NOTICES.md). The source tree also includes `CONTRIBUTING.md` and `pnpm verify`.
 

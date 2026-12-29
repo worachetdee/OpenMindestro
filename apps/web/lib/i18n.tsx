@@ -1,5 +1,6 @@
 "use client";
 import { viewSettings } from "@/lib/view-settings";
+import { macVersion } from "@/lib/runtime";
 
 import { EV } from "@/lib/events";
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
@@ -24,6 +25,7 @@ export interface Msg {
   th?: string;
   zh?: string;
   zht?: string;
+  mac?: Record<Lang, string>;
 }
 export type Messages = Record<string, Msg>;
 const KEY = "om-lang";
@@ -70,7 +72,7 @@ export function setLang(
   window.dispatchEvent(new CustomEvent(EVENT, { detail: lang }));
 }
 export function tr(msg: Msg, lang: Lang, vars?: Record<string, string | number>): string {
-  let out = msg[lang] ?? msg.en;
+  let out = macVersion && msg.mac ? msg.mac[lang] : (msg[lang] ?? msg.en);
   if (vars) out = out.replace(/\{(\w+)\}/g, (hole, name) => (name in vars ? String(vars[name]) : hole));
   return out;
 }

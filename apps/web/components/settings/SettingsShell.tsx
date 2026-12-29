@@ -1,4 +1,5 @@
 "use client";
+import { macVersion } from "@/lib/runtime";
 import { viewSettings } from "@/lib/view-settings";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -191,7 +192,11 @@ function About() {
           {t("profileAddress", { address: window.location.origin })}
         </p>
         <p data-build-id className="text-xs text-ink-2">
-          {version ? t("offlineReady", { version }) : t("offlineLoading")}
+          {macVersion
+            ? `OpenMindestro ${macVersion} · macOS`
+            : version
+              ? t("offlineReady", { version })
+              : t("offlineLoading")}
         </p>
         {waiting && <p role="status">{t("offlineWaiting")}</p>}
         <div>

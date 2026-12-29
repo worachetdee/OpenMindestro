@@ -5,8 +5,8 @@
 1. Finish editing in all tabs. Wait for **Saved** and check any recovery banner.
 2. Open **Settings → Data & recovery → Create backup**.
 3. Enter and repeat a unique password of 12–256 characters. Choose **Download protected backup**.
-4. Confirm the `.om-backup` file is in your downloads. Save a copy away from this browser and keep the password separately. A lost password cannot be reset.
-5. Before removing the original profile, test the backup in a fresh browser profile and check representative notes, images, links and dates.
+4. In the Mac app, choose a destination in the Save dialog. In a browser, check your downloads. Confirm the `.om-backup` file exists. Keep a separate copy and keep the password separately. A lost password cannot be reset.
+5. Before removing the original data, test the backup in an empty workspace and check representative notes, images, links and dates.
 
 A protected copy contains the saved workspace, including trashed items, retained history, stored images, folders, tasks, board columns, events, note links, Spark sources, Mind positions, pins, import receipts, tutorial records and Chat activity, including replies and their provider labels. It excludes unsaved drafts, browser preferences, name and avatar, downloaded model files, model preferences, API keys and the app's offline cache. Images can be retained after a note is permanently deleted so that remaining references and revisions can still work. Treat the whole file as sensitive.
 
@@ -14,7 +14,9 @@ The file uses compact JWE with PBES2-HS512+A256KW and A256GCM. The size limit is
 
 ## Restore into an empty workspace
 
-Use a fresh regular profile at the same address. Choose **Restore backup** on first use, or open **Settings → Data & recovery**. Select your file, enter its password if protected and choose **Review backup**. Check the item counts and any compatibility warning before confirming. A restore requires an empty workspace, including Trash. Keep the original workspace and the backup until you have checked the result.
+The Mac app and your browser each have their own storage, even at the same address. To move from v0.1.0, create the backup in your original browser profile and open the new Mac app. To move back, create the backup on Mac and open a fresh regular browser profile.
+
+Choose **Restore backup** on first use, or open **Settings → Data & recovery**. Select your file, enter its password if protected and choose **Review backup**. Check the item counts and any compatibility warning before confirming. A restore requires an empty workspace, including Trash. Keep the original workspace and the backup until you have checked the result.
 
 The reader supports version 1 OpenMindestro backups (workspace schema 1) and selected legacy version 1 `mindestro-backup` / `mindestro-vault` archives (schemas 23 and 24, plain or compatible password-protected JWE). Legacy conversion keeps supported note, task, attachment, revision, calendar, link, folder, layout and board data. Some tables and metadata are omitted. Supported assignment descriptions become inert notes in **Paused work**. No permission or queued action runs. Read the preview before proceeding.
 

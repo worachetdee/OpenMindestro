@@ -1,6 +1,13 @@
 import type { Msg } from "@/lib/i18n";
 export const LOCAL = {
   temporary: {
+    mac: {
+      en: "Temporary storage only. Export your writing before quitting.",
+      ja: "一時保存のみです。終了前に書き出してください。",
+      th: "เก็บได้ชั่วคราวเท่านั้น โปรดส่งออกก่อนออกจากแอป",
+      zh: "仅临时存储。请在退出前导出笔记。",
+      zht: "僅暫時儲存。請在結束前匯出筆記。",
+    },
     en: "Temporary storage only. Export your writing before closing or reloading this tab.",
     ja: "一時保存のみです。タブを閉じたり再読み込みする前に書き出してください。",
     th: "เก็บชั่วคราวเท่านั้น โปรดส่งออกก่อนปิดหรือโหลดแท็บใหม่",
@@ -8,6 +15,13 @@ export const LOCAL = {
     zht: "僅暫時儲存。請在關閉或重新整理此分頁前匯出筆記。",
   },
   inTab: {
+    mac: {
+      en: "Until you quit",
+      ja: "終了まで",
+      th: "จนกว่าจะออกจากแอป",
+      zh: "退出前有效",
+      zht: "結束前有效",
+    },
     en: "In this tab only",
     ja: "このタブ内のみ",
     th: "เฉพาะแท็บนี้",
@@ -51,6 +65,13 @@ export const LOCAL = {
   },
   start: { en: "Start writing", ja: "書き始める", th: "เริ่มเขียน", zh: "开始写作", zht: "開始寫作" },
   where: {
+    mac: {
+      en: "The Mac app keeps its own notes. To bring over browser notes, create a backup there and restore it here.",
+      ja: "Macアプリのノートは別に保存されます。ブラウザのノートはブラウザでバックアップして、ここで復元してください。",
+      th: "แอป Mac เก็บโน้ตแยกต่างหาก หากต้องการย้ายโน้ตจากเบราว์เซอร์ ให้สร้างข้อมูลสำรองที่นั่นแล้วกู้คืนที่นี่",
+      zh: "Mac 应用单独保存笔记。要迁移浏览器中的笔记，请先在浏览器中备份，再在这里恢复。",
+      zht: "Mac App 會另外儲存筆記。若要移轉瀏覽器裡的筆記，請先在瀏覽器中備份，再到這裡還原。",
+    },
     en: "Notes stay in this browser profile. Clearing site data removes them. Save a backup in Settings.",
     ja: "ノートはこのブラウザのプロファイルに保存されます。サイトデータを消去する前に、設定からバックアップしてください。",
     th: "โน้ตอยู่ในโปรไฟล์เบราว์เซอร์นี้ การล้างข้อมูลเว็บไซต์จะลบโน้ต โปรดสำรองข้อมูลในการตั้งค่า",
@@ -215,6 +236,13 @@ export const LOCAL = {
     zht: "無法讀取範本。請關閉後重新開啟範本庫。",
   },
   storage: {
+    mac: {
+      en: "Storage on this Mac",
+      ja: "このMacのストレージ",
+      th: "พื้นที่จัดเก็บใน Mac เครื่องนี้",
+      zh: "此 Mac 上的存储空间",
+      zht: "此 Mac 上的儲存空間",
+    },
     en: "Browser storage",
     ja: "ブラウザの保存領域",
     th: "พื้นที่จัดเก็บของเบราว์เซอร์",
@@ -279,6 +307,13 @@ export const LOCAL = {
     zht: "加密備份",
   },
   beforeClear: {
+    mac: {
+      en: "Create a protected backup before moving your notes or clearing app data.",
+      ja: "ノートを移す前やアプリのデータを消去する前に、パスワード付きのバックアップを作成してください。",
+      th: "สร้างข้อมูลสำรองที่มีรหัสผ่านก่อนย้ายโน้ตหรือล้างข้อมูลแอป",
+      zh: "移动笔记或清除应用数据前，请创建受密码保护的备份。",
+      zht: "移動筆記或清除 App 資料前，請建立有密碼保護的備份。",
+    },
     en: "Save a password-protected copy before clearing site data or changing browser profiles. Restore it at the same address in an empty profile.",
     ja: "サイトデータの削除やプロファイルの変更前に、パスワード付きのバックアップを作成してください。空のプロファイルで同じアドレスを開いて復元します。",
     th: "สำรองข้อมูลด้วยรหัสผ่านก่อนล้างข้อมูลเว็บไซต์หรือเปลี่ยนโปรไฟล์ หากต้องการกู้คืน ให้เปิดที่อยู่เดิมในโปรไฟล์ว่าง",
@@ -300,6 +335,13 @@ export const LOCAL = {
     zht: "在這裡檢查未儲存的草稿。復原草稿會建立另一篇筆記，並保留已儲存的版本。",
   },
   profileError: {
+    mac: {
+      en: "Couldn’t save this preference on your Mac.",
+      ja: "この設定をMacに保存できませんでした。",
+      th: "บันทึกการตั้งค่านี้ใน Mac ไม่ได้",
+      zh: "无法在 Mac 上保存此设置。",
+      zht: "無法在 Mac 上儲存此設定。",
+    },
     en: "Your browser could not save this preference.",
     ja: "この設定を保存できませんでした。",
     th: "เบราว์เซอร์บันทึกการตั้งค่านี้ไม่ได้",
@@ -309,6 +351,13 @@ export const LOCAL = {
   yourName: { en: "Your name", ja: "名前", th: "ชื่อของคุณ", zh: "你的名字", zht: "你的名字" },
   you: { en: "You", ja: "あなた", th: "คุณ", zh: "你", zht: "你" },
   personal: {
+    mac: {
+      en: "Your name and icon stay on this Mac.",
+      ja: "名前とアイコンはこのMacにのみ保存されます。",
+      th: "ชื่อและไอคอนของคุณจะอยู่ใน Mac เครื่องนี้เท่านั้น",
+      zh: "名称和图标仅保存在此 Mac 上。",
+      zht: "名稱和圖像只會儲存在此 Mac 上。",
+    },
     en: "Your name and icon are local to this browser profile.",
     ja: "名前とアイコンはこのブラウザのプロファイルにだけ保存されます。",
     th: "ชื่อและไอคอนเก็บไว้ในโปรไฟล์เบราว์เซอร์นี้เท่านั้น",
@@ -360,6 +409,13 @@ export const LOCAL = {
     zht: "啟用導覽與快速記錄",
   },
   keysTip: {
+    mac: {
+      en: "Use ⌘ for shortcuts. Editing shortcuts always work.",
+      ja: "ショートカットには⌘を使います。編集用のキーは常に使えます。",
+      th: "ใช้ ⌘ สำหรับปุ่มลัด ปุ่มลัดสำหรับแก้ไขยังใช้งานได้เสมอ",
+      zh: "使用 ⌘ 组合键。编辑快捷键始终可用。",
+      zht: "使用 ⌘ 組合鍵。編輯快速鍵一律可用。",
+    },
     en: "Use ⌘ on Mac or Ctrl elsewhere. Your browser can reserve some shortcuts. Editing shortcuts remain active.",
     ja: "Macでは⌘、その他はCtrlを使います。ブラウザが一部のキーを使用することがあります。編集用のキーは常に使えます。",
     th: "ใช้ ⌘ บน Mac หรือ Ctrl บนระบบอื่น เบราว์เซอร์อาจสงวนบางปุ่มไว้ แป้นพิมพ์ลัดสำหรับแก้ไขยังใช้ได้เสมอ",
@@ -425,6 +481,13 @@ export const LOCAL = {
     zht: "重做輸入",
   },
   alternateAddress: {
+    mac: {
+      en: "This workspace uses {address}. Notes at other addresses stay there. Use Restore backup to bring in notes from the web app.",
+      ja: "この作業場所は {address} です。別のアドレスに保存したノートは元の場所に残ります。ウェブ版のノートはバックアップから復元できます。",
+      th: "พื้นที่ทำงานนี้ใช้ {address} โน้ตที่บันทึกไว้ที่อื่นจะอยู่ที่เดิม ย้ายโน้ตจากเว็บแอปได้ด้วยการกู้คืนข้อมูลสำรอง",
+      zh: "此工作区使用 {address}。其他地址的笔记仍保留在原处。可通过恢复备份迁移网页版笔记。",
+      zht: "此工作區使用 {address}。其他位址的筆記仍保留在原處。可透過還原備份移轉網頁版筆記。",
+    },
     en: "This workspace uses {address}. Notes saved at another address stay there. Back up before clearing site data.",
     ja: "このワークスペースのアドレスは {address} です。別のアドレスで保存したノートは元の場所に残ります。サイトデータを消去する前にバックアップしてください。",
     th: "พื้นที่ทำงานนี้ใช้ {address} โน้ตที่บันทึกไว้ที่อื่นยังอยู่ตามที่อยู่เดิม โปรดสำรองข้อมูลก่อนล้างข้อมูลเว็บไซต์",
@@ -432,6 +495,13 @@ export const LOCAL = {
     zht: "此工作區使用 {address}。儲存在其他位址的筆記仍在原處。清除網站資料前請先備份。",
   },
   profileAddress: {
+    mac: {
+      en: "Local address · {address}. If it changes, choose a previous address in the OpenMindestro menu for next launch.",
+      ja: "ローカルアドレス · {address}。変わった場合はOpenMindestroメニューで次回起動時のアドレスを選べます。",
+      th: "ที่อยู่ในเครื่อง · {address} หากเปลี่ยนไป ให้เลือกที่อยู่เดิมในเมนู OpenMindestro เพื่อใช้ในการเปิดครั้งถัดไป",
+      zh: "本地地址 · {address}。如有变化，可在 OpenMindestro 菜单中选择下次启动时使用的旧地址。",
+      zht: "本機位址 · {address}。如有變動，可從 OpenMindestro 選單選取下次啟動時使用的舊位址。",
+    },
     en: "Use the same browser profile at {address}. Start the local server again if you clear the offline cache.",
     ja: "同じブラウザのプロファイルで {address} を開いてください。オフラインキャッシュを削除したら、ローカルサーバーを起動し直してください。",
     th: "เปิด {address} ในโปรไฟล์เบราว์เซอร์เดิม หากล้างแคชออฟไลน์ ให้เริ่มเซิร์ฟเวอร์ในเครื่องอีกครั้ง",
@@ -488,6 +558,13 @@ export const LOCAL = {
     zht: "保留副本",
   },
   copyHelp: {
+    mac: {
+      en: "Create a protected backup or export Markdown in Data & recovery. Keep the backup password separate.",
+      ja: "「データと復元」でバックアップやMarkdownの書き出しができます。パスワードは別の場所に保存してください。",
+      th: "สร้างข้อมูลสำรองที่มีรหัสผ่านหรือส่งออก Markdown ในข้อมูลและการกู้คืน เก็บรหัสผ่านแยกไว้",
+      zh: "在“数据与恢复”中创建加密备份或导出 Markdown。请单独保存密码。",
+      zht: "在「資料與復原」建立加密備份或匯出 Markdown。請另外保存密碼。",
+    },
     en: "Use Data & recovery to create a protected backup or export Markdown files. Store the password separately. Test the backup in a new browser profile.",
     ja: "「データと復旧」でパスワード付きのバックアップを作成したり、Markdownを書き出したりできます。パスワードは別に保管し、新しいプロファイルで復元を試してください。",
     th: "ใช้ข้อมูลและการกู้คืนเพื่อสร้างข้อมูลสำรองที่มีรหัสผ่านหรือส่งออก Markdown เก็บรหัสผ่านแยกไว้ และทดสอบการกู้คืนในโปรไฟล์ใหม่",
@@ -523,6 +600,13 @@ export const LOCAL = {
     zht: "請選擇備份檔案。",
   },
   occupied: {
+    mac: {
+      en: "There’s already work here. Restore needs an empty workspace so it won’t replace your notes.",
+      ja: "すでにデータがあります。ノートを上書きしないよう、復元には空のワークスペースが必要です。",
+      th: "พื้นที่นี้มีข้อมูลอยู่แล้ว ต้องกู้คืนลงในพื้นที่ว่างเพื่อไม่ให้เขียนทับโน้ต",
+      zh: "这里已有内容。为防止覆盖笔记，只能恢复至空工作区。",
+      zht: "這裡已有內容。為避免覆寫筆記，只能還原到空白工作區。",
+    },
     en: "This profile has work in it. Open a new browser profile at the same address to restore separately.",
     ja: "このプロファイルにはデータがあります。新しいプロファイルで同じアドレスを開いて復元してください。",
     th: "โปรไฟล์นี้มีงานอยู่แล้ว เปิดที่อยู่เดิมในโปรไฟล์ใหม่เพื่อกู้คืนแยกต่างหาก",
@@ -593,6 +677,13 @@ export const LOCAL = {
     zht: "備份檔案",
   },
   restoreDetails: {
+    mac: {
+      en: "Restore into an empty workspace. Review the contents first.",
+      ja: "内容を確認してから空のワークスペースに復元します。",
+      th: "ตรวจสอบเนื้อหาก่อนกู้คืนลงในพื้นที่ทำงานว่าง",
+      zh: "请先查看内容，再恢复至空工作区。",
+      zht: "請先檢查內容，再還原至空白工作區。",
+    },
     en: "Restore to an empty browser profile. Review the contents before writing anything.",
     ja: "空のブラウザプロファイルに復元します。書き込む前に内容を確認できます。",
     th: "กู้คืนในโปรไฟล์เบราว์เซอร์ว่าง ตรวจสอบเนื้อหาก่อนเขียนข้อมูลได้",
@@ -701,6 +792,13 @@ export const LOCAL = {
     zht: "缺少關聯記錄，未還原任何資料。",
   },
   backupUnavailable: {
+    mac: {
+      en: "Couldn’t protect the backup. Export Markdown before quitting.",
+      ja: "バックアップを暗号化できません。終了前にMarkdownを書き出してください。",
+      th: "เข้ารหัสข้อมูลสำรองไม่ได้ โปรดส่งออก Markdown ก่อนออกจากแอป",
+      zh: "无法加密备份。退出前请导出 Markdown。",
+      zht: "無法加密備份。結束前請匯出 Markdown。",
+    },
     en: "This browser can’t protect a backup. Export Markdown before closing.",
     ja: "このブラウザではバックアップを暗号化できません。閉じる前にMarkdownを書き出してください。",
     th: "เบราว์เซอร์นี้ป้องกันข้อมูลสำรองไม่ได้ ส่งออก Markdown ก่อนปิด",
@@ -722,6 +820,13 @@ export const LOCAL = {
     zht: "僅限加密檔案",
   },
   storeOpenIssue: {
+    mac: {
+      en: "Couldn’t open the saved workspace. Check available storage and reopen OpenMindestro. Your data is unchanged.",
+      ja: "保存済みのワークスペースを開けません。空き容量を確認し、アプリを開き直してください。データに変更はありません。",
+      th: "เปิดพื้นที่ทำงานที่บันทึกไว้ไม่ได้ ตรวจสอบพื้นที่ว่างแล้วเปิด OpenMindestro อีกครั้ง ข้อมูลยังคงเดิม",
+      zh: "无法打开已保存的工作区。请检查可用空间并重新打开应用。原始数据未更改。",
+      zht: "無法開啟已儲存的工作區。請檢查可用空間並重新開啟 App。原始資料未變更。",
+    },
     en: "The saved workspace could not be opened. Close other OpenMindestro tabs, check site storage and try again. Your existing data was left in place.",
     ja: "保存されたワークスペースを開けません。他のOpenMindestroタブを閉じ、サイトのストレージ設定を確認してから再試行してください。保存済みのデータはそのままです。",
     th: "เปิดพื้นที่ทำงานที่บันทึกไว้ไม่ได้ ปิดแท็บ OpenMindestro อื่น ตรวจสอบพื้นที่เก็บข้อมูลของเว็บไซต์แล้วลองอีกครั้ง ข้อมูลเดิมยังอยู่ในที่เดิม",
@@ -729,6 +834,13 @@ export const LOCAL = {
     zht: "無法開啟已儲存的工作區。請關閉其他 OpenMindestro 分頁，檢查網站儲存空間後重試。現有資料仍保留在原處。",
   },
   storeFull: {
+    mac: {
+      en: "Couldn’t save this change. Check the free space on your Mac and try again.",
+      ja: "変更を保存できませんでした。Macの空き容量を確認して再試行してください。",
+      th: "บันทึกการเปลี่ยนแปลงไม่ได้ ตรวจสอบพื้นที่ว่างบน Mac แล้วลองอีกครั้ง",
+      zh: "无法保存更改。请检查 Mac 上的可用空间并重试。",
+      zht: "無法儲存變更。請檢查 Mac 上的可用空間後再試一次。",
+    },
     en: "The browser could not save this change. Check available storage space and try again.",
     ja: "変更を保存できませんでした。ブラウザの空き容量を確認してから再試行してください。",
     th: "เบราว์เซอร์บันทึกการเปลี่ยนแปลงนี้ไม่ได้ โปรดตรวจสอบพื้นที่ว่างแล้วลองอีกครั้ง",
@@ -736,6 +848,13 @@ export const LOCAL = {
     zht: "瀏覽器無法儲存此變更。請檢查可用的儲存空間後重試。",
   },
   storeConflict: {
+    mac: {
+      en: "This note changed elsewhere. Check Recovery for your draft before retrying.",
+      ja: "このノートは他で変更されました。再試行する前に復元画面で下書きを確認してください。",
+      th: "มีการแก้ไขโน้ตนี้ที่อื่น ตรวจสอบฉบับร่างในการกู้คืนก่อนลองอีกครั้ง",
+      zh: "此笔记已在其他位置更改。重试前请在恢复中检查草稿。",
+      zht: "此筆記已在其他位置變更。再試前請在復原中檢查草稿。",
+    },
     en: "Another tab saved this note first. Check Recovery for your draft before retrying.",
     ja: "別のタブで先に保存されました。再試行する前に「復旧」で下書きを確認してください。",
     th: "แท็บอื่นบันทึกโน้ตนี้ไปก่อนแล้ว โปรดตรวจสอบฉบับร่างในเมนูกู้คืนก่อนลองอีกครั้ง",

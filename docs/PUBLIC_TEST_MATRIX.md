@@ -25,7 +25,7 @@ Run `pnpm model` once with internet access, then `pnpm test model`. The second c
 
 ## Mac distribution
 
-Follow [Mac packaging and checks](MACOS.md) on macOS. Compare the web inventory before and after mounting the image, verify the tickets on both app and image, and test startup, shutdown, a busy port and the included model. On a separate test Mac, drag the app into Applications and confirm the menu bar controls, browser selection and launch with the network disconnected.
+Follow [Mac packaging and checks](MACOS.md). Verify the tickets on the app and image, the Finder layout, the packaged files and port fallback. Run `--workspace` on macOS 14 or later for isolated storage, backup, API selection and local model checks. In a separate test account, drag the app into Applications, open it offline and confirm the workspace appears in its own window. Check Dock reopening, menus, file and folder import, Save and Print dialogs, and quit with a pending edit. Confirm the browser stays closed until an external link is chosen.
 
 ## Manual review
 

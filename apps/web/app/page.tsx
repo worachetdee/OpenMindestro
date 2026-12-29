@@ -1,5 +1,6 @@
 "use client";
 import { viewSettings } from "@/lib/view-settings";
+import { macVersion } from "@/lib/runtime";
 
 import { TemplatePicker } from "@/components/NoteFiles";
 import { SearchPalette } from "@/components/SearchPalette";
@@ -64,28 +65,38 @@ function Shell() {
     }
   }, [router, url, destination]);
   useEffect(() => {
+    const command = (key: string, shift: boolean) => {
+      if (topOverlay()) return false;
+      if (key === "," && !shift) router.push("/settings");
+      else if (key === "k" && !shift) window.dispatchEvent(new Event(EV.search));
+      else if (key === "n" && !shift) {
+        startDraft();
+        router.push("/write");
+      } else if (key === "g" && shift) window.dispatchEvent(new Event(EV.quickGoal));
+      else return false;
+      return true;
+    };
+    // A click in the Mac menu still works with keyboard shortcuts turned off.
+    const onMenu = (e: Event) => {
+      if (e instanceof CustomEvent) command(e.detail, false);
+    };
     const onKey = (e: KeyboardEvent) => {
       if (
         e.defaultPrevented ||
         e.isComposing ||
         e.altKey ||
         !(e.ctrlKey || e.metaKey) ||
-        topOverlay() ||
         viewSettings.getItem("om-shortcuts") === "off"
       )
         return;
-      const k = e.key.toLowerCase();
-      if (k === "," && !e.shiftKey) router.push("/settings");
-      else if (k === "k" && !e.shiftKey) window.dispatchEvent(new Event(EV.search));
-      else if (k === "n" && !e.shiftKey) {
-        startDraft();
-        router.push("/write");
-      } else if (k === "g" && e.shiftKey) window.dispatchEvent(new Event(EV.quickGoal));
-      else return;
-      e.preventDefault();
+      if (command(e.key.toLowerCase(), e.shiftKey)) e.preventDefault();
     };
     window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
+    if (macVersion) window.addEventListener(EV.macMenu, onMenu);
+    return () => {
+      window.removeEventListener("keydown", onKey, true);
+      window.removeEventListener(EV.macMenu, onMenu);
+    };
   }, [router, startDraft]);
   const linked =
     url.match(/^\/(?:write|notes)\/([\w-]+)/)?.[1] ??

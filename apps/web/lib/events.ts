@@ -23,6 +23,7 @@ export const EV = {
   datetime: "om:datetime",
   dbChanged: "om:db-changed",
   keyboard: "om:keyboard",
+  macMenu: "om:mac-menu",
   lang: "om:lang",
   typeTheme: "om:type-theme",
   history: "om:history",

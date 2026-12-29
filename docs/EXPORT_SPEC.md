@@ -27,7 +27,7 @@ The packager validates each source path, rejects symlink traversal and unexpecte
 
 ## Mac disk image
 
-The [Mac packaging guide](MACOS.md) covers the optional universal DMG. It adds a menu bar launcher, Node.js runtime, its license and the verified SmolLM2 starter to the same web build. No separate web frontend is built. Never add a signed image, signing key, Keychain profile or notarization log to the source package.
+The [Mac packaging guide](MACOS.md) covers the optional universal DMG. It adds a Mac window with a persistent WebKit view, Node.js runtime, its license and the verified SmolLM2 starter to the same web build. No separate web frontend is built. Never add a signed image, signing key, Keychain profile or notarization log to the source package.
 
 ## Verification and failure handling
 

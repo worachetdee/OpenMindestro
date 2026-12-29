@@ -2,13 +2,17 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { once } from "node:events";
 import { createInterface } from "node:readline";
 import { buildFiles, checkedFile, digest, manifest } from "../package.mjs";
 
 const [bundle, flag] = process.argv.slice(2);
-assert.ok(bundle && (!flag || flag === "--serve"), "Pass OpenMindestro.app [--serve]");
+assert.ok(
+  bundle && (!flag || flag === "--serve" || flag === "--workspace"),
+  "Pass OpenMindestro.app [--serve | --workspace]",
+);
 const app = fs.realpathSync(bundle);
 const base = path.join(app, "Contents");
 const binary = path.join(base, "MacOS/OpenMindestro");
@@ -22,12 +26,15 @@ const run = (cmd, ...args) => execFileSync(cmd, args, { encoding: "utf8", stdio:
 const meta = JSON.parse(
   run("plutil", "-convert", "json", "-o", "-", path.join(base, "Info.plist")),
 );
-assert.equal(meta.CFBundleIdentifier, "io.github.worachetdee.openmindestro");
+assert.equal(meta.CFBundleIdentifier, "io.github.worachetdee.openmindestro.mac");
 assert.equal(
   meta.CFBundleShortVersionString,
   JSON.parse(fs.readFileSync(checkedFile("package.json"))).version,
 );
-assert.equal(meta.LSUIElement, true);
+assert.ok(!meta.LSUIElement && !meta.LSBackgroundOnly);
+assert.equal(meta.NSPrincipalClass, "NSApplication");
+assert.deepEqual(meta.NSAppTransportSecurity, { NSAllowsLocalNetworking: true });
+assert.match(run("otool", "-L", binary), /WebKit\.framework/);
 run("codesign", "--verify", "--deep", "--strict", "--all-architectures", app);
 for (const tool of [binary, helper]) {
   assert.deepEqual(run("lipo", "-archs", tool).trim().split(/\s+/).sort(), ["arm64", "x86_64"]);
@@ -57,8 +64,6 @@ const other = new Set([
   "_CodeSignature/CodeResources",
   "Resources/OpenMindestro.icns",
   "Resources/creator.json",
-  "Resources/StatusTemplate.png",
-  "Resources/StatusTemplate@2x.png",
 ]);
 for (const name of fs.readdirSync(base, { recursive: true })) {
   const file = path.join(base, name);
@@ -137,7 +142,7 @@ async function withLauncher(port, check) {
   }
 }
 
-if (flag === "--serve") {
+if (flag === "--serve" || flag === "--workspace") {
   const first = await withLauncher(undefined, async (a) => {
     await withLauncher(a.port, async (b) => {
       assert.notEqual(a.port, b.port);
@@ -150,7 +155,26 @@ if (flag === "--serve") {
     await a.health();
     return a.port;
   });
-  await withLauncher(first, async (restart) => assert.equal(restart.port, first));
+  await withLauncher(first, async (restart) => {
+    assert.equal(restart.port, first);
+    if (flag !== "--workspace") return;
+    const temp = fs.mkdtempSync(path.join(os.tmpdir(), "openmindestro-test-"));
+    try {
+      const test = path.join(temp, "workspace-test");
+      const cpu = process.arch === "arm64" ? "arm64" : "x86_64";
+      execFileSync("xcrun", [
+        "swiftc",
+        "-swift-version", "5",
+        "-target", cpu + "-apple-macos14.0",
+        checkedFile("scripts/macos/Workspace.swift"),
+        checkedFile("scripts/macos/WorkspaceTest.swift"),
+        "-o", test,
+      ], { stdio: "inherit" });
+      execFileSync(test, [String(first)], { stdio: "inherit" });
+    } finally {
+      fs.rmSync(temp, { recursive: true });
+    }
+  });
   console.log(
     "PASS packaged server, offline model, origin guards, port fallback and address reuse",
   );

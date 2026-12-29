@@ -15,6 +15,13 @@ export const AI = {
     zht: "全螢幕開啟聊天",
   },
   fileStored: {
+    mac: {
+      en: "Saved on this Mac. Backups exclude the model.",
+      ja: "このMacに保存済みです。モデルはバックアップに含まれません。",
+      th: "บันทึกใน Mac เครื่องนี้แล้ว ไฟล์สำรองไม่รวมโมเดล",
+      zh: "已保存在此 Mac 上。备份不含模型。",
+      zht: "已儲存在此 Mac 上。備份不含模型。",
+    },
     en: "Saved in this browser. Backups exclude the model.",
     ja: "このブラウザに保存されています。バックアップにモデルは含まれません。",
     th: "จัดเก็บในเบราว์เซอร์นี้ ไฟล์สำรองจะไม่รวมโมเดล",
@@ -25,6 +32,13 @@ export const AI = {
   choose: { en: "Choose an AI", ja: "AIを選ぶ", th: "เลือก AI", zh: "选择一个 AI", zht: "選擇一個 AI" },
   local: { en: "Local AI", ja: "ローカルAI", th: "AI ในเครื่อง", zh: "本地 AI", zht: "本機 AI" },
   about: {
+    mac: {
+      en: "Ask a question, draft text or attach a note for a summary. The model runs on this Mac and reads only your message and the note you choose.",
+      ja: "質問、文章の下書き、添付ノートの要約ができます。モデルはこのMac上で動き、送る文と選んだノートだけを読みます。",
+      th: "ถามคำถาม ร่างข้อความ หรือแนบโน้ตให้สรุป โมเดลทำงานบน Mac เครื่องนี้และอ่านเฉพาะข้อความกับโน้ตที่เลือก",
+      zh: "提问、起草内容或附上笔记进行摘要。模型在此 Mac 上运行，只读取当前消息和所选笔记。",
+      zht: "提問、撰寫草稿或附上筆記來製作摘要。模型在此 Mac 上執行，只讀取目前的訊息與選取的筆記。",
+    },
     en: "Ask a question, draft text or attach a note for a summary. The model reads only your message and the note you choose. It runs in this browser.",
     ja: "質問や下書きの作成、添付したノートの要約ができます。モデルはこのブラウザで動作し、入力内容と選択したノートだけを読みます。",
     th: "ถามคำถาม ร่างข้อความ หรือแนบโน้ตเพื่อสรุป โมเดลทำงานในเบราว์เซอร์นี้และอ่านเฉพาะข้อความกับโน้ตที่เลือก",
@@ -61,6 +75,13 @@ export const AI = {
     zht: "使用 SmolLM2",
   },
   starter: {
+    mac: {
+      en: "A small English model for short prompts. Uses 105 MB on this Mac. Double-check its answers.",
+      ja: "短い質問向けの小型英語モデルです。このMacで105 MBを使います。回答をご確認ください。",
+      th: "โมเดลอังกฤษขนาดเล็กสำหรับคำถามสั้น ๆ ใช้พื้นที่บน Mac 105 MB โปรดตรวจสอบคำตอบ",
+      zh: "适用于简短提示的小型英语模型。在此 Mac 上占用 105 MB。请核对回答。",
+      zht: "適用於簡短提示的小型英文模型。在此 Mac 上佔用 105 MB。請核對回答。",
+    },
     en: "A small English model for short prompts. Saves 105 MB in this browser. Double-check its answers.",
     ja: "短い質問向けの小型英語モデルです。このブラウザに105 MBを保存します。回答はご確認ください。",
     th: "โมเดลภาษาอังกฤษขนาดเล็กสำหรับคำถามสั้น ๆ ใช้พื้นที่ 105 MB ในเบราว์เซอร์ ตรวจสอบคำตอบก่อนใช้",
@@ -76,6 +97,13 @@ export const AI = {
     zht: "選取 GGUF 檔案",
   },
   getFile: {
+    mac: {
+      en: "The starter model is unavailable. You can choose a GGUF file on this Mac.",
+      ja: "同梱モデルを利用できません。このMacからGGUFファイルを選べます。",
+      th: "โมเดลเริ่มต้นไม่พร้อมใช้งาน คุณเลือกไฟล์ GGUF ใน Mac เครื่องนี้ได้",
+      zh: "无法使用入门模型。可在此 Mac 上选择 GGUF 文件。",
+      zht: "無法使用入門模型。可在此 Mac 上選取 GGUF 檔案。",
+    },
     en: "Need a model? In the source folder, run pnpm model to download SmolLM2 (105 MB), then reopen this page. You can also select a file from your device.",
     ja: "モデルがない場合、ソースフォルダーで pnpm model を実行し、SmolLM2（105 MB）をダウンロードしてこのページを開き直してください。端末のファイルも選べます。",
     th: "ถ้ายังไม่มีโมเดล ให้รัน pnpm model ในโฟลเดอร์ซอร์สเพื่อดาวน์โหลด SmolLM2 (105 MB) แล้วเปิดหน้านี้อีกครั้ง หรือเลือกไฟล์ในอุปกรณ์ได้เลย",
@@ -83,6 +111,13 @@ export const AI = {
     zht: "需要模型嗎？在原始碼目錄執行 pnpm model 下載 SmolLM2（105 MB），然後重新開啟此頁。也可從裝置選取檔案。",
   },
   fileHelp: {
+    mac: {
+      en: "Choose a trusted GGUF chat model up to 2 GB. The app keeps a separate copy on your Mac.",
+      ja: "信頼できる2 GB以下のGGUFチャットモデルを選んでください。このMacにコピーを保存します。",
+      th: "เลือกโมเดลแชต GGUF ที่เชื่อถือได้ไม่เกิน 2 GB แอปจะเก็บสำเนาแยกไว้ใน Mac",
+      zh: "选择不超过 2 GB 的可信 GGUF 对话模型。应用将在 Mac 上另存副本。",
+      zht: "選取不超過 2 GB 的可信任 GGUF 對話模型。App 會在 Mac 上另存副本。",
+    },
     en: "Use a trusted GGUF chat model up to 2 GB, such as Qwen2.5 0.5B Instruct. This browser keeps one copy outside your backups.",
     ja: "Qwen2.5 0.5B Instructなど、信頼できる2 GB以下のGGUFチャットモデルを選択します。バックアップとは別にブラウザに1つ保存されます。",
     th: "ใช้โมเดลแชต GGUF ที่เชื่อถือได้ไม่เกิน 2 GB เช่น Qwen2.5 0.5B Instruct เบราว์เซอร์เก็บไว้หนึ่งไฟล์ แยกจากข้อมูลสำรอง",
@@ -142,6 +177,13 @@ export const AI = {
     zht: "無法載入。請選取含有對話範本且小於 2 GB 的單一 GGUF 檔案。",
   },
   storage: {
+    mac: {
+      en: "Couldn’t save the model. Check free space on this Mac.",
+      ja: "モデルを保存できません。Macの空き容量を確認してください。",
+      th: "บันทึกโมเดลไม่ได้ ตรวจสอบพื้นที่ว่างใน Mac",
+      zh: "无法保存模型。请检查 Mac 上的可用空间。",
+      zht: "無法儲存模型。請檢查 Mac 上的可用空間。",
+    },
     en: "Couldn’t store the model. Check free space and browser storage permissions.",
     ja: "モデルを保存できません。空き容量とブラウザの保存権限を確認してください。",
     th: "เก็บโมเดลไม่ได้ ตรวจพื้นที่ว่างและสิทธิ์การเก็บข้อมูลในเบราว์เซอร์",
@@ -156,6 +198,13 @@ export const AI = {
     zht: "此模型無法使用。請在設定中更換模型或使用工作區工具。",
   },
   noBrowser: {
+    mac: {
+      en: "A system model is unavailable here. Choose the included model or a GGUF file.",
+      ja: "システムモデルは利用できません。同梱モデルかGGUFファイルを選んでください。",
+      th: "โมเดลของระบบไม่พร้อมใช้งาน เลือกโมเดลที่มาพร้อมแอปหรือไฟล์ GGUF",
+      zh: "系统模型不可用。请选择随附的模型或 GGUF 文件。",
+      zht: "系統模型無法使用。請選取隨附的模型或 GGUF 檔案。",
+    },
     en: "This browser has no built-in model available. You can use a GGUF file instead.",
     ja: "このブラウザでは内蔵モデルを利用できません。GGUFファイルを選べます。",
     th: "เบราว์เซอร์นี้ไม่มีโมเดลในตัวที่พร้อมใช้ คุณเลือกไฟล์ GGUF ได้",

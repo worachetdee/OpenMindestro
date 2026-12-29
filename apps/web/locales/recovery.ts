@@ -43,6 +43,13 @@ export const RECOVERY = {
     zht: "草稿復原",
   },
   description: {
+    mac: {
+      en: "Review unsaved text on this Mac. Restoring creates a separate note and preserves the original.",
+      ja: "このMacの未保存の文章を確認します。復元すると別のノートが作成され、元のノートは変更されません。",
+      th: "ตรวจสอบข้อความที่ยังไม่บันทึกใน Mac เครื่องนี้ การกู้คืนจะสร้างโน้ตแยกโดยไม่แทนที่ต้นฉบับ",
+      zh: "查看这台 Mac 上未保存的文字。恢复会创建单独的笔记并保留原件。",
+      zht: "檢查這部 Mac 上未儲存的文字。還原時會建立另一篇筆記並保留原件。",
+    },
     en: "Review unsaved text from this browser. Restoring creates a separate note and preserves the original.",
     ja: "このデバイスの未保存テキストを確認します。復元すると別のノートが作成され、元のノートは変更されません。",
     th: "ตรวจสอบข้อความที่ยังไม่บันทึกในอุปกรณ์นี้ การกู้คืนจะสร้างโน้ตใหม่ โดยไม่แทนที่ต้นฉบับ",
@@ -157,6 +164,13 @@ export const RECOVERY = {
     zht: "下載復原副本",
   },
   failed: {
+    mac: {
+      en: "Export failed. Keep this window open and copy your text.",
+      ja: "書き出しに失敗しました。ウインドウを開いたまま文章をコピーしてください。",
+      th: "ส่งออกไม่สำเร็จ โปรดเปิดหน้าต่างนี้ไว้แล้วคัดลอกข้อความ",
+      zh: "导出失败。请保持窗口打开并复制文本。",
+      zht: "匯出失敗。請保持視窗開啟並複製文字。",
+    },
     en: "Download failed. Keep this page open and copy your text.",
     ja: "ダウンロードに失敗しました。ページを開いたままテキストをコピーしてください。",
     th: "ดาวน์โหลดไม่สำเร็จ โปรดเปิดหน้านี้ไว้และคัดลอกข้อความ",

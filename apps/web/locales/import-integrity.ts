@@ -1,6 +1,13 @@
 import type { Msg } from "@/lib/i18n";
 export const IMPORT_INTEGRITY = {
   lastImport: {
+    mac: {
+      en: "Last import",
+      ja: "前回の取り込み",
+      th: "การนำเข้าล่าสุด",
+      zh: "上次导入",
+      zht: "上次匯入",
+    },
     en: "Last import in this tab",
     ja: "このタブの最後の取り込み",
     th: "การนำเข้าล่าสุดในแท็บนี้",

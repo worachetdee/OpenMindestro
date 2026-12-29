@@ -15,6 +15,13 @@ export const ACTIVATION = {
     zht: "把筆記帶到 OpenMindestro",
   },
   importBody: {
+    mac: {
+      en: "Preview files or a folder before importing. Your notes stay on this Mac.",
+      ja: "取り込む前にファイルやフォルダを確認できます。ノートはこのMacに保存されます。",
+      th: "ดูตัวอย่างไฟล์หรือโฟลเดอร์ก่อนนำเข้า โน้ตจะอยู่ใน Mac เครื่องนี้",
+      zh: "导入前可预览文件或文件夹。笔记保存在这台 Mac 上。",
+      zht: "匯入前可預覽檔案或資料夾。筆記會儲存在這部 Mac 上。",
+    },
     en: "Preview files or a folder before importing. Your notes stay in this browser.",
     ja: "取り込む前にファイルやフォルダを確認できます。ノートはこのブラウザに保存されます。",
     th: "ดูตัวอย่างไฟล์หรือโฟลเดอร์ก่อนนำเข้า โน้ตจะอยู่ในเบราว์เซอร์นี้",

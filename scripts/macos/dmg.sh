@@ -21,7 +21,8 @@ repo=$(pwd -P)
 mkdir -- "$dest"
 version=$(node -p 'require("./package.json").version')
 [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-bundle=io.github.worachetdee.openmindestro
+# Use a separate app identity so the old menu-bar launcher can keep running.
+bundle=io.github.worachetdee.openmindestro.mac
 name="OpenMindestro-$version-macOS-universal"
 sign=(-s - --timestamp=none)
 if $release; then
@@ -80,13 +81,12 @@ PLIST
   codesign --force "${sign[@]}" --options runtime --identifier "$bundle.server" \
     --entitlements "$work/$arch.plist" "$work/server-$arch"
   xcrun swiftc -O -swift-version 5 -target "$arch-apple-macos13.0" \
-    scripts/macos/Launcher.swift -o "$work/launch-$arch"
+    scripts/macos/Launcher.swift scripts/macos/Workspace.swift -o "$work/launch-$arch"
 done
 xcrun lipo -create "$work/server-arm64" "$work/server-x86_64" -output "$contents/Helpers/server"
 xcrun lipo -create "$work/launch-arm64" "$work/launch-x86_64" -output "$contents/MacOS/OpenMindestro"
 xcrun swift scripts/macos/Artwork.swift "$work"
 iconutil -c icns "$work/OpenMindestro.iconset" -o "$res/OpenMindestro.icns"
-cp "$work"/StatusTemplate*.png "$res/"
 cat > "$contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <plist version="1.0">
@@ -103,7 +103,8 @@ cat > "$contents/Info.plist" <<PLIST
   <key>CFBundleLocalizations</key>
   <array><string>en</string><string>ja</string><string>th</string><string>zh-Hans</string><string>zh-Hant</string></array>
   <key>LSMinimumSystemVersion</key><string>13.0</string>
-  <key>LSUIElement</key><true/>
+  <key>NSPrincipalClass</key><string>NSApplication</string>
+  <key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>
   <key>LSApplicationCategoryType</key><string>public.app-category.productivity</string>
   <key>NSHighResolutionCapable</key><true/>
 </dict>
@@ -138,6 +139,7 @@ ds-store==1.3.4 --hash=sha256:6d8ae662921846c96b03c244a92aab19a5b4fb3d9cada118fc
 mac-alias==2.2.4 --hash=sha256:c20f95f75d7f966dd8ea2f84c317d4ff4abee0db9cc8a13b454891c15aa04226
 PINS
 ln -s /Applications "$work/contents/Applications"
+cp "$res/OpenMindestro.icns" "$work/contents/.VolumeIcon.icns"
 mkdir "$work/contents/.background"
 tiffutil -cathidpicheck "$work/Install.png" "$work/Install@2x.png" \
   -out "$work/contents/.background/Install.tiff"
@@ -152,7 +154,9 @@ detach() {
   mounted=false
 }
 attach "$work/install.dmg"
-PYTHONPATH="$work/layout" python3 -B scripts/macos/layout.py "$volume"
+SetFile -a C "$volume"
+SetFile -a V "$volume/.VolumeIcon.icns" "$volume/.background"
+PYTHONPATH="$work/layout" python3 -B scripts/macos/layout.py "$volume" --write
 detach
 image="$work/$name.dmg"
 hdiutil convert "$work/install.dmg" -quiet -format UDZO -o "$image"
@@ -165,6 +169,9 @@ hdiutil verify -quiet "$image"
 codesign --verify --strict --verbose=2 "$image"
 attach "$image"
 [[ $(readlink "$volume/Applications") == /Applications ]]
+cmp "$volume/.background/Install.tiff" "$work/contents/.background/Install.tiff"
+cmp "$volume/.VolumeIcon.icns" "$res/OpenMindestro.icns"
+PYTHONPATH="$work/layout" python3 -B scripts/macos/layout.py "$volume" --check
 node scripts/macos/check.mjs "$volume/OpenMindestro.app"
 if $release; then
   xcrun stapler validate "$volume/OpenMindestro.app"

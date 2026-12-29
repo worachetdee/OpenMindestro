@@ -87,6 +87,13 @@ export const CHAT = {
     zht: "工作區資料",
   },
   browser: {
+    mac: {
+      en: "System model",
+      ja: "システムモデル",
+      th: "โมเดลระบบ",
+      zh: "系统模型",
+      zht: "系統模型",
+    },
     en: "Browser model",
     ja: "ブラウザ内モデル",
     th: "โมเดลในเบราว์เซอร์",
