@@ -143,7 +143,7 @@ cp "$res/OpenMindestro.icns" "$work/contents/.VolumeIcon.icns"
 mkdir "$work/contents/.background"
 tiffutil -cathidpicheck "$work/Install.png" "$work/Install@2x.png" \
   -out "$work/contents/.background/Install.tiff"
-hdiutil create -quiet -nospotlight -fs HFS+ -volname OpenMindestro -format UDRW \
+hdiutil create -quiet -nospotlight -fs HFS+ -volname "OpenMindestro $version" -format UDRW \
   -srcfolder "$work/contents" "$work/install.dmg"
 attach() {
   hdiutil attach -quiet -nobrowse -noautoopen -mountpoint "$volume" "$1"
