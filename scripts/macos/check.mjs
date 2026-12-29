@@ -1,9 +1,10 @@
 // Check the application before imaging and again from the finished, read-only volume.
 import assert from "node:assert/strict";
-import { execFileSync, spawn, spawnSync } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { once } from "node:events";
+import { createInterface } from "node:readline";
 import { buildFiles, checkedFile, digest, manifest } from "../package.mjs";
 
 const [bundle, flag] = process.argv.slice(2);
@@ -80,31 +81,36 @@ console.log(
   "PASS universal launcher and runtime, signature, creator credit, exact web inventory, model and licenses",
 );
 
-if (flag === "--serve") {
-  // This command never opens a browser. Only contact the server after our own child reports a bind.
-  const origin = "http://127.0.0.1:47183";
-  const proc = spawn(binary, ["--serve"], {
-    stdio: ["ignore", "pipe", "inherit"],
+// Exercise only the address returned by our own signed launcher. The harness
+// owns the input pipe, so it never needs to look up or signal a port's owner.
+async function withLauncher(port, check) {
+  const proc = spawn(binary, ["--serve", "--pipe", ...(port ? [String(port)] : [])], {
+    stdio: ["pipe", "pipe", "inherit"],
   });
   const closed = once(proc, "close");
+  const output = createInterface({ input: proc.stdout });
   try {
-    const started = once(proc.stdout, "data", {
-      signal: AbortSignal.timeout(45000),
-    });
     const [line] = await Promise.race([
-      started,
+      once(output, "line", { signal: AbortSignal.timeout(45000) }),
       closed.then(() => {
-        throw Error("Check port 47183");
+        throw Error("Launcher exited before reporting its address");
       }),
     ]);
-    assert.equal(line.toString().trim(), "OpenMindestro is ready at " + origin);
+    const match = /^OpenMindestro is ready at http:\/\/127\.0\.0\.1:(\d+)$/.exec(line);
+    assert.ok(match, line);
+    const active = Number(match[1]);
+    assert.ok(active >= 1024 && active <= 65535);
+    const origin = "http://127.0.0.1:" + active;
     const get = (route, init) =>
       fetch(origin + route, {
         redirect: "error",
         signal: AbortSignal.timeout(8000),
         ...init,
       });
-    assert.equal((await (await get("/api/health")).json()).version, manifest().version);
+    const health = async () => {
+      assert.equal((await (await get("/api/health")).json()).version, manifest().version);
+    };
+    await health();
     assert.equal(
       await (await get("/")).text(),
       fs.readFileSync(path.join(web, "out/index.html"), "utf8"),
@@ -113,16 +119,39 @@ if (flag === "--serve") {
     assert.equal((await get("/launcher.cjs")).status, 404);
     assert.equal((await get("/", { headers: { origin: "http://localhost" } })).status, 403);
     assert.equal((await get("/api/ai", { method: "POST" })).status, 403);
-    const busy = spawnSync(binary, ["--serve"], {
-      timeout: 45000,
-      encoding: "utf8",
-    });
-    assert.equal(busy.status, 1);
-    assert.match(busy.stderr, /Port 47183 is in use/);
-    assert.equal((await get("/api/health")).status, 200);
-    console.log("PASS packaged loopback server, origin checks, offline model and port conflict");
+    // A same-origin invalid request reaches the input guard, without contacting a provider.
+    assert.equal(
+      (
+        await get("/api/ai", {
+          method: "POST",
+          headers: { origin, "x-openmindestro": "ai", "Content-Type": "application/json" },
+          body: "{}",
+        })
+      ).status,
+      400,
+    );
+    return await check({ origin, port: active, get, health });
   } finally {
-    proc.kill();
-    await closed;
+    proc.stdin.end();
+    assert.equal((await closed)[0], 0);
   }
+}
+
+if (flag === "--serve") {
+  const first = await withLauncher(undefined, async (a) => {
+    await withLauncher(a.port, async (b) => {
+      assert.notEqual(a.port, b.port);
+      assert.equal((await a.get("/", { headers: { origin: b.origin } })).status, 403);
+      assert.equal((await b.get("/", { headers: { origin: a.origin } })).status, 403);
+      await a.health();
+      await b.health();
+      console.log("PASS two independent launchers", a.origin, b.origin);
+    });
+    await a.health();
+    return a.port;
+  });
+  await withLauncher(first, async (restart) => assert.equal(restart.port, first));
+  console.log(
+    "PASS packaged server, offline model, origin guards, port fallback and address reuse",
+  );
 }

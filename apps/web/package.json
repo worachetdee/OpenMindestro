@@ -2,7 +2,7 @@
   "name": "@openmindestro/web",
   "private": true,
   "license": "Apache-2.0",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "scripts": {
     "build": "node scripts/copy-sqlite.mjs && NEXT_TELEMETRY_DISABLED=1 next build --webpack && node scripts/build-offline.mjs",
     "typecheck": "tsc --noEmit"

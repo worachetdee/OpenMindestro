@@ -95,4 +95,4 @@ global.fetch = async (url, init) => {
     throw Error("Unexpected fixture request");
   }
 };
-require("../apps/web/server.cjs");
+require("../apps/web/server.cjs")();

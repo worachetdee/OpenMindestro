@@ -2,7 +2,7 @@
 
 ## Where the work lives
 
-This app uses the origin `http://127.0.0.1:47183` in the current browser profile. Changing the browser, profile, host or port gives you a different storage area. Private windows may discard everything when closed. Anyone with access to the same unlocked profile can read its workspace.
+The terminal server uses `http://127.0.0.1:47183`. The Mac launcher uses IPv4 loopback and can use a different port when its preferred port is busy. Changing the browser, profile, host or port gives you a different storage area. Private windows may discard everything when closed. Anyone with access to the same unlocked profile can read its workspace.
 
 - The SQLite worker stores notes, tasks, revisions, conversations, attachments and relationships in the browser's origin-private file system (OPFS). The pool directory is `.om-workspace-v1`. The fallback is an IndexedDB snapshot in `om-workspace-v1`.
 - Site storage also holds preferences, a local name and avatar, recovery drafts, setup state and the last chosen storage backend. Live site data and draft copies are **not password protected**. A backup password protects only the downloaded backup.
@@ -15,7 +15,7 @@ The editor autosaves. Wait for **Saved** before leaving. If a save is interrupte
 
 The creator links in **Settings → Help & about** and the Mac menu open LinkedIn, X or GitHub in your browser when you choose a profile. The app loads no content from these sites and sends no workspace data to them.
 
-The optional Mac launcher starts one copy of the same local server and opens the workspace in your default browser. It does not import a browser profile or store your notes. The server stays open when you close a tab. **Quit OpenMindestro** in the menu bar stops it. **Copy Address** copies only the fixed loopback address. Replacing or removing the launcher leaves the browser's site data in place.
+The optional Mac launcher starts one copy of the same local server and opens the workspace in your default browser. It does not import a browser profile or store your notes. The server stays open when you close a tab. **Quit OpenMindestro** in the menu bar stops it. **Copy Address** copies the active loopback address. The launcher keeps up to five recent port numbers in macOS preferences so it can reuse the same browser storage. Selecting an address for next time changes only the preference. The launcher never opens a port owned by another process. Replacing or removing the launcher leaves the browser's site data in place.
 
 The server listens on IPv4 loopback only. It serves static files, the read-only build checks `/api/health` and `/api/offline`, and an optional verified starter file at `/local-ai/starter.gguf`. With local models or workspace tools, the app keeps prompts and note contents in the browser. The optional personal API key feature uses the separate request described below. Like any local web server it can see request paths, including the opaque note ID when you open a direct link. The server keeps no request log. It has no workspace database.
 

@@ -17,7 +17,7 @@ Run `pnpm verify` after installing packages and the browser test image. [Contrib
 | `companion` | Anchored Chat, keyboard dismissal, narrow tool menu, editor wand, fresh note text, one explicit send and expansion without losing a draft |
 | `browsers` and `offline` | Additional browser engines, service worker cache contents, startup without the server and shell replacement |
 
-The harness checks the loopback listener, port collision, method and host restrictions and unexpected requests. Chromium runs the full workflows. WebKit and Firefox cover selected persistence and offline journeys. Compact layouts and keyboard insets are emulated in Linux.
+The harness checks the loopback listener, method and host restrictions and unexpected requests. The terminal server rejects port collisions. The `offline` group also tests the Mac child server with an occupied port, isolation between addresses, the active address in Settings and recovery of a saved note after rebinding. Chromium runs the full workflows. WebKit and Firefox cover selected persistence and offline journeys. Compact layouts and keyboard insets are emulated in Linux.
 
 ## Real inference
 

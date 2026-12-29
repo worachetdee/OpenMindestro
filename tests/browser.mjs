@@ -2,6 +2,7 @@ import { providerGuards, providerUI, providerRestore } from "./providers.mjs";
 import { companion } from "./companion.mjs";
 import { inference } from "./inference.mjs";
 import { replacement, tryUpdate, confirmUpdate } from "./offline.mjs";
+import { macPorts } from "./mac-ports.mjs";
 import { thinking } from "./thinking.mjs";
 import { dropdowns } from "./controls.mjs";
 import { firstSettingsLink, preferences, languages, modelContract } from "./preferences.mjs";
@@ -189,7 +190,8 @@ try {
   collision.stderr.on("data", (data) => (clash += data));
   assert.equal((await once(collision, "exit"))[0], 1);
   assert.match(clash, /already in use/);
-  console.log("PASS loopback binding, health and busy port");
+  console.log("PASS loopback binding, health and fixed terminal port");
+  if (group("offline")) await macPorts(base, chromium);
   // The default suite never needs, requests or copies model weights.
   if (suite === "model") {
     for (const backend of [chromium, webkit, firefox]) {

@@ -1,12 +1,12 @@
 # Local edition boundary
 
-The product is a browser workspace at `http://127.0.0.1:47183`. Desktop, phone and folding-screen layouts use the same app. There is no hosted deployment target or companion process for model inference.
+The product is a browser workspace served on IPv4 loopback. The terminal address is `http://127.0.0.1:47183`. Desktop, phone and folding-screen layouts use the same app. There is no hosted deployment target or companion process for model inference.
 
 ## Browser and server
 
 The [Mac download](MACOS.md) is a way to start this same server and open the user's browser. Its menu bar launcher owns only its child process. There is no embedded browser, alternate data store, native editor or app-specific browser bridge. The server still prints the address when started from source.
 
-`apps/web/server.cjs` binds IPv4 loopback. It rejects a mismatched Host or Origin. Static routes accept only GET and HEAD without bodies. The single POST route, `/api/ai`, requires same-origin JSON, an explicit client header, a bounded body and a known provider action. It serves an explicit static file inventory, known page routes, two build checks and an optional verified model file. The server cannot read the browser's notes database. A busy port is an error because changing the origin would select a different workspace.
+`apps/web/server.cjs` binds IPv4 loopback. It rejects a mismatched Host or Origin. Static routes accept only GET and HEAD without bodies. The single POST route, `/api/ai`, requires same-origin JSON, an explicit client header, a bounded body and a known provider action. It serves an explicit static file inventory, known page routes, two build checks and an optional verified model file. The server cannot read the browser's notes database. The terminal server reports a busy port. The Mac app requests an OS-assigned port on a conflict and remembers the working address. Each origin has separate browser storage.
 
 `apps/web/app` mounts the workspace. `lib/router.ts` keeps internal navigation on the same origin. The local name, avatar, language, appearance, app visibility and keyboard preferences belong to the current browser profile. Other browsers and profiles start independently.
 

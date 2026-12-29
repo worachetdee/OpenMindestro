@@ -424,6 +424,13 @@ export const LOCAL = {
     zh: "重做输入",
     zht: "重做輸入",
   },
+  alternateAddress: {
+    en: "This workspace uses {address}. Notes saved at another address stay there. Back up before clearing site data.",
+    ja: "このワークスペースのアドレスは {address} です。別のアドレスで保存したノートは元の場所に残ります。サイトデータを消去する前にバックアップしてください。",
+    th: "พื้นที่ทำงานนี้ใช้ {address} โน้ตที่บันทึกไว้ที่อื่นยังอยู่ตามที่อยู่เดิม โปรดสำรองข้อมูลก่อนล้างข้อมูลเว็บไซต์",
+    zh: "此工作区使用 {address}。保存在其他地址的笔记仍在原处。清除网站数据前请先备份。",
+    zht: "此工作區使用 {address}。儲存在其他位址的筆記仍在原處。清除網站資料前請先備份。",
+  },
   profileAddress: {
     en: "Use the same browser profile at {address}. Start the local server again if you clear the offline cache.",
     ja: "同じブラウザのプロファイルで {address} を開いてください。オフラインキャッシュを削除したら、ローカルサーバーを起動し直してください。",

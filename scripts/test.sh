@@ -31,6 +31,8 @@ tmp=$(mktemp -d "${TMPDIR:-/tmp}/openmindestro-browsers.XXXXXXXX")
 trap 'rm -r -- "$tmp"' EXIT
 mkdir "$tmp/apps"
 node scripts/package.mjs web "$tmp/apps/web"
+# Exercise the real Mac child entry point inside the isolated network namespace.
+cp scripts/macos/launcher.cjs "$tmp/apps/web/"
 if [[ "${1:-all}" == "model" ]]; then
   node scripts/model.mjs --check
   cp apps/web/SmolLM2-135M-Instruct-Q4_K_M.gguf "$tmp/apps/web/"

@@ -188,7 +188,7 @@ function About() {
         </div>
         <p>{t("where")}</p>
         <p className="text-xs text-ink-2">
-          {t("profileAddress", { address: "http://127.0.0.1:47183" })}
+          {t("profileAddress", { address: window.location.origin })}
         </p>
         <p data-build-id className="text-xs text-ink-2">
           {version ? t("offlineReady", { version }) : t("offlineLoading")}

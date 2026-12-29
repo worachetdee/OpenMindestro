@@ -1,4 +1,4 @@
-// One origin per browser workspace. Never switch ports on a bind failure.
+// Each instance serves a single loopback origin for its entire lifetime.
 const providerRequest = require("./providers.cjs");
 const http = require("node:http");
 const { createHash } = require("node:crypto");
@@ -20,9 +20,7 @@ function readStarter(head) {
 }
 const fs = require("node:fs");
 const { join, extname } = require("node:path");
-const host = "127.0.0.1",
-  port = 47183,
-  origin = `http://${host}:${port}`;
+const host = "127.0.0.1";
 const dir = join(__dirname, "out");
 const type = {
   ".js": "text/javascript; charset=utf-8",
@@ -35,7 +33,10 @@ const type = {
   ".ico": "image/x-icon",
   ".png": "image/png",
 };
-function serve() {
+function serve({ preferredPort = 47183, allowFallback = false } = {}) {
+  if (!Number.isInteger(preferredPort) || preferredPort < 1024 || preferredPort > 65535)
+    throw new RangeError("Invalid loopback port");
+  let authority, origin;
   let manifest;
   try {
     manifest = JSON.parse(fs.readFileSync(join(dir, "offline.json"), "utf8"));
@@ -62,7 +63,11 @@ function serve() {
     res.setHeader("Referrer-Policy", "no-referrer");
     res.setHeader("Cache-Control", req.url === "/api/ai" ? "no-store" : "no-cache");
     res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()");
-    if (req.headers.host !== host + ":" + port || (req.headers.origin && req.headers.origin !== origin))
+    if (
+      !authority ||
+      req.headers.host !== authority ||
+      (req.headers.origin !== undefined && req.headers.origin !== origin)
+    )
       return end(403);
     if (req.url === "/api/ai") return void providerRequest(req, res, origin);
     if (
@@ -99,18 +104,28 @@ function serve() {
     res.setHeader("Content-Type", type[extname(file)] || "application/octet-stream");
     stream.pipe(res);
   });
-  server.once("error", (err) => {
+  function failed(err) {
     console.error(
       err.code === "EADDRINUSE"
-        ? `${origin} is already in use. Close your other OpenMindestro server or free port ${port}, then try again. The address has not changed.`
+        ? `http://${host}:${preferredPort} is already in use.`
         : err.message,
     );
     process.exitCode = 1;
-  });
-  server.listen(port, host, () =>
+  }
+  server.once("listening", () => {
+    authority = host + ":" + server.address().port;
+    origin = "http://" + authority;
     console.log(
       `OpenMindestro is ready at ${origin}\nOpen this address in your browser. Press Ctrl+C here to stop.`,
-    ),
-  );
+    );
+  });
+  server.once("error", (err) => {
+    if (!allowFallback || authority || err.code !== "EADDRINUSE") return failed(err);
+    // Let the OS choose and bind in one step. Never connect to the occupant.
+    server.once("error", failed);
+    server.listen(0, host);
+  });
+  server.listen(preferredPort, host);
 }
-serve();
+module.exports = serve;
+if (require.main === module) serve();

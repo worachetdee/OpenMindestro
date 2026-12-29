@@ -8,14 +8,22 @@ The star in the menu bar opens the workspace in your default browser, copies its
 
 Closing a tab leaves the server running. Quitting the server leaves browser storage in place. To update, first [back up your workspace](../BACKUPS.md), let edits finish saving, quit the launcher and replace it in Applications.
 
-If the workspace looks empty, check the browser profile and use [the original address](http://127.0.0.1:47183). If port 47183 is busy, quit the previous launcher or stop your own terminal server with Ctrl+C. The launcher never stops another process or picks a different port.
+## Workspace addresses
+
+The first launch tries `127.0.0.1:47183`. If the port is busy, macOS assigns a free loopback port. The launcher opens only the address reported by its own server. It leaves the existing listener alone. Look in the star menu or **Settings → Help & about** for the active address.
+
+The launcher remembers the last address for the next launch. After a conflict, **Address on Next Launch** lists recent ports and the original port. Choosing one changes the preference for next time. Your current workspace stays open. If the selected port is still busy next time, the launcher uses another available port.
+
+Browser storage belongs to the exact address and browser profile. Seeing first-use setup at a new address leaves existing notes, attachments and offline models at their original address. Use the same profile and address to reopen them. To transfer work, [make a backup](../BACKUPS.md) in the original workspace and restore it in the empty one.
+
+The terminal command `pnpm start` keeps its original address. It reports a busy port instead of silently selecting another workspace.
 
 ## Check a download
 
-Download the DMG and the matching `.sha256` file to the same directory. In Terminal, change to that directory and run these commands for v0.1.0.
+Download the DMG and the matching `.sha256` file to the same directory. In Terminal, change to that directory and run these commands for v0.1.1.
 
 ```sh
-image=OpenMindestro-0.1.0-macOS-universal.dmg
+image=OpenMindestro-0.1.1-macOS-universal.dmg
 shasum -a 256 -c "$image.sha256"
 hdiutil verify "$image"
 codesign --verify --strict --verbose=2 "$image"
@@ -46,13 +54,13 @@ bash scripts/macos/dmg.sh ../mac-test
 
 The build downloads the pinned official [Node.js package](https://nodejs.org/en/download/archive/v22.24.0), verifies its SHA-256 digest and installer signature, and extracts the runtime without running the installer. Two hash-pinned Python wheels create Finder layout metadata in a temporary directory. The default image has a `-local` suffix and an ad hoc signature. It is for testing on the build Mac. No Apple credentials are needed for this step.
 
-The script verifies both binaries and compares the app's files against the checkout before imaging and after remounting. With the disk mounted, a free port 47183 and no other OpenMindestro server, run the following command. It does not open a browser.
+The script verifies both binaries and compares the app's files against the checkout before imaging and after remounting. With the disk mounted, run the following command. It works even if port 47183 is busy. It runs without a browser and leaves your address preferences unchanged.
 
 ```sh
 node scripts/macos/check.mjs /Volumes/OpenMindestro/OpenMindestro.app --serve
 ```
 
-The smoke test checks the server's identity and page, starter availability, origin restrictions, refusal of an invalid API request and a second launch with an occupied port. It ends its own test server. Omit `--serve` for file and signature checks alone.
+The smoke test starts two instances with the same preferred port. It checks separate addresses, same-origin restrictions, the web build, model availability and API input validation, then checks address reuse after restart. Each test server lives only for the duration of its private pipe. Omit `--serve` for file and signature checks alone.
 
 ## Sign a distribution build
 

@@ -8,7 +8,7 @@ The executable source of truth for a portable package is `scripts/package.mjs`. 
 | `apps/web/lib` and `locales` | Local logic, preferences, browser routing, file readers and language text. Review both stored identifiers and displayed text. |
 | `apps/web/public` | Database worker, operations, migrations and backup validation. SQLite files are generated from the locked public dependency during the build. |
 | `apps/web/lib/providers.ts` and `apps/web/providers.cjs` | Page memory, four fixed provider destinations, request validation, redirects, cancellation and error filtering. |
-| `apps/web/server.cjs` | Fixed loopback origin, same-origin policy, explicit read paths and one guarded POST for API key use. |
+| `apps/web/server.cjs` | IPv4 loopback, host and origin checks against the bound port, explicit read paths and one guarded POST for API key use. |
 | `apps/web/scripts` | SQLite preparation, deterministic client inventory, browser-only inference adapter and offline manifest. |
 | `apps/web/fonts` and `notices` | Local WOFF2 files, SIL Open Font License texts, license inventory and runtime credits. |
 | `scripts` and `tests` | Packaging, validation, optional model setup and isolated browser journeys with synthetic workspaces. |

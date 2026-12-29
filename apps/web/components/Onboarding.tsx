@@ -51,7 +51,13 @@ export function Onboarding() {
   const storage = (
     <>
       <p className="mt-5 text-sm leading-relaxed text-ink-2">
-        {mode === "memory" ? <strong role="alert">{l("temporary")}</strong> : l("where")}
+        {mode === "memory" ? (
+          <strong role="alert">{l("temporary")}</strong>
+        ) : location.port !== "47183" ? (
+          l("alternateAddress", { address: location.host })
+        ) : (
+          l("where")
+        )}
       </p>
       <label className="mt-3 inline-flex min-h-8 cursor-pointer items-center gap-2 text-sm">
         <input

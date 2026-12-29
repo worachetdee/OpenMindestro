@@ -4,7 +4,7 @@ App by **Worachet Deeyai** · [LinkedIn](https://www.linkedin.com/in/wdeeyai) ·
 
 Write Markdown, connect notes and plan your day in a browser on your own device. Your work lives in the browser profile you choose. No sign-in, subscription, external service or model is required.
 
-**[Download for Mac](https://github.com/worachetdee/OpenMindestro/releases/download/v0.1.0/OpenMindestro-0.1.0-macOS-universal.dmg)** · [Release notes and checksum](https://github.com/worachetdee/OpenMindestro/releases/tag/v0.1.0) · [Build from source](#run-from-source) · [Local AI](#local-ai-without-a-key) · [API keys](#use-your-own-api-key) · [Backups](#back-up-your-workspace)
+**[Download for Mac](https://github.com/worachetdee/OpenMindestro/releases/download/v0.1.1/OpenMindestro-0.1.1-macOS-universal.dmg)** · [Release notes and checksum](https://github.com/worachetdee/OpenMindestro/releases/tag/v0.1.1) · [Build from source](#run-from-source) · [Local AI](#local-ai-without-a-key) · [API keys](#use-your-own-api-key) · [Backups](#back-up-your-workspace)
 
 ![A river of lanterns in the editor, with recent notes on the left, a checklist and links in the middle, and the Mind map on the right](screenshots/workspace.png)
 
@@ -12,13 +12,15 @@ Write Markdown, connect notes and plan your day in a browser on your own device.
 
 ### On a Mac
 
-The [universal DMG](https://github.com/worachetdee/OpenMindestro/releases/download/v0.1.0/OpenMindestro-0.1.0-macOS-universal.dmg) works on Apple silicon and Intel Macs running macOS 13 or later. It’s signed with Developer ID and notarized by Apple. It includes the local server and an optional English starter model. You can start offline without installing Node.js or pnpm.
+The [universal DMG](https://github.com/worachetdee/OpenMindestro/releases/download/v0.1.1/OpenMindestro-0.1.1-macOS-universal.dmg) works on Apple silicon and Intel Macs running macOS 13 or later. It’s signed with Developer ID and notarized by Apple. It includes the local server and an optional English starter model. You can start offline without installing Node.js or pnpm.
 
 1. Open the DMG, drag **OpenMindestro** to **Applications** and eject the disk image.
-2. Open **OpenMindestro** from Applications. The launcher starts the server and opens [the workspace](http://127.0.0.1:47183) in your default browser.
+2. Open **OpenMindestro** from Applications. The launcher starts a local server and opens its address in your default browser.
 3. Use the star in the menu bar to reopen the workspace, copy the address or quit the server. Closing the tab leaves the server running.
 
-**Already using OpenMindestro?** Stop your terminal server first with Ctrl+C. Open the same address in your usual browser profile to keep using your notes. If your default browser is different, use **Copy Address** in the menu bar. Never clear site data to fix an empty workspace.
+**Already using OpenMindestro?** The Mac app tries its last address first, starting with port 47183. If that port is busy, macOS assigns a free port and the app remembers it. Other servers keep running.
+
+Each browser profile keeps separate notes for each address. If you see an empty workspace, check the address in the star menu. After a port conflict, **Address on Next Launch** lets you choose a previous address to try next time. Use **Copy Address** to open the app in your usual browser profile. [More about switching addresses](docs/MACOS.md#workspace-addresses).
 
 ### Run from source
 
@@ -80,7 +82,7 @@ In the Lantern Walk example, the studio invoice is due today. Ask “Move the in
 
 ### Add an on-device model
 
-For writing, summaries and questions about a specific note, choose an on-device model in [Settings → AI models](http://127.0.0.1:47183/settings/models). If first-use setup appears, choose **Start writing** to continue to the linked settings.
+For writing, summaries and questions about a specific note, choose an on-device model in **Settings → AI models** in the open workspace.
 
 - **Mac download.** In **AI models**, choose **Use SmolLM2**, then **Open Chat**. The included 105 MB starter runs in your browser. The first selection copies it from the local server into the current profile.
 - **Starter model from source.** Run `pnpm model` once in the source root. This optional command uses the internet to download and verify the same English model. Reopen AI models and select **Use SmolLM2**, then **Open Chat**.
@@ -91,7 +93,7 @@ Type a prompt or attach one note with the paperclip. The wand on a saved note se
 
 ## Use your own API key
 
-1. Open [Settings → API keys](http://127.0.0.1:47183/settings/providers) or **API key** in Chat. Choose OpenAI, Claude, Grok or DeepSeek.
+1. Open **Settings → API keys** or **API key** in Chat. Choose OpenAI, Claude, Grok or DeepSeek.
 2. Paste your key in the masked field. Select a model or enter its ID. **Refresh models** asks the provider for its list. **Test key** sends a short test prompt that may incur a charge. Both are optional.
 3. Select **Use API key → Open Chat**. Check the provider next to Send. Only the current message and any note you explicitly confirm are sent for generation. The provider’s terms and fees apply. The local server must be running and online.
 
@@ -105,7 +107,7 @@ Select the provider button in Chat to switch keys or manage them. In Settings, u
 
 **Before changing profiles or clearing site data**, use **Settings → Data & recovery → Create backup**. Clearing this site's data can erase your entire workspace. Copying the web folder alone leaves your notes behind. If you see the temporary storage warning, download your work before closing or reloading.
 
-For a busy port, stop your other copy or identify what is using port 47183. The server never picks another port. If you see an empty workspace unexpectedly, check the profile and address before importing anything.
+To move work between addresses, make a backup in the original workspace and restore it into an empty one. Check your browser profile and address before importing anything. Never clear site data to fix an empty workspace.
 
 Read [Privacy & storage](PRIVACY.md), [Backups & file transfer](BACKUPS.md) and [Third-party notices](THIRD_PARTY_NOTICES.md). The source tree also includes `CONTRIBUTING.md` and `pnpm verify`.
 

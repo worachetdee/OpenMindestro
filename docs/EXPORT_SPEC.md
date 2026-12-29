@@ -31,4 +31,4 @@ The [Mac packaging guide](MACOS.md) covers the optional universal DMG. It adds a
 
 ## Verification and failure handling
 
-Verify a fresh source copy, start the packaged web server on its fixed address and test an empty profile with a synthetic note. Confirm persistence after restarting at that address and access after the cached shell goes offline. Record the build identifier, command outcomes and package checksums. A missing required file, unreviewed dependency, unexpected connection or mismatch between the two portable builds needs investigation before distribution. Fix the input and rerun from a new destination.
+Verify a fresh source copy, start the terminal server on its default address and test an empty profile with a synthetic note. Confirm persistence after restarting at that address and access after the cached shell goes offline. Record the build identifier, command outcomes and package checksums. A missing required file, unreviewed dependency, unexpected connection or mismatch between the two portable builds needs investigation before distribution. Fix the input and rerun from a new destination.
